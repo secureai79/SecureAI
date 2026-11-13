@@ -172,6 +172,17 @@ def analyze_directory(root: str) -> dict:
         except OSError:
             continue
         security_findings.extend(security_analyzer.analyze_security(rel_path, text))
+    # Tag security findings with the AI context the pipeline already knows,
+    # the same way risk_engine does. Existing values are never overwritten.
+    agent_by_path = {a["file_path"]: a for a in agents}
+    for f in security_findings:
+        agent = agent_by_path.get(f.get("file_path"))
+        if f.get("ai_connected") is None:
+            f["ai_connected"] = bool(agent) or bool(repo_has_ai)
+        if agent and not f.get("ai_provider"):
+            f["ai_provider"] = agent["model_provider"]
+        if agent and agent.get("framework") and not f.get("ai_framework"):
+            f["ai_framework"] = agent["framework"]
     _scan_debug(f"STAGE security_analysis_complete findings={len(security_findings)}")
     # Stage 4c: deterministic AI-safety findings that are never sent to the LLM refiner:
     #   - prompt-injection reachability (untrusted content -> model -> tools)

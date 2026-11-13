@@ -74,43 +74,28 @@ def test_privacy_redacts_sensitive_values_across_finding_fields(monkeypatch):
 
 
 def test_external_llm_request_does_not_contain_fake_secret(monkeypatch):
-    from types import SimpleNamespace
-    from app.scanner import llm_analyzer
+    from app.scanner import groq_client, llm_analyzer
 
     fake_secret = "sk-abcdefghijklmnopqrstuvwxyz123456"
+    fake_groq_key = "gsk_abcdefghijklmnopqrstuvwxyz123456"
     captured = {}
 
-    class FakeMessages:
-        def create(self, **kwargs):
-            captured.update(kwargs)
-            return SimpleNamespace(
-                content=[
-                    SimpleNamespace(
-                        type="text",
-                        text=(
-                            '{"ai_connected": true, '
-                            '"human_approval_detected": false, '
-                            '"limit_detected": false, '
-                            '"confidence": 0.8, '
-                            '"false_positive": false}'
-                        ),
-                    )
-                ]
-            )
+    def fake_chat(payload, timeout=60.0):
+        captured.update(payload)
+        return {"choices": [{"message": {"content": (
+            '{"ai_connected": true, "human_approval_detected": false, '
+            '"limit_detected": false, "confidence": 0.8, "false_positive": false}'
+        )}}]}
 
-    fake_client = SimpleNamespace(messages=FakeMessages())
-
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-only-not-a-real-key")
+    monkeypatch.setenv("GROQ_API_KEY", "test-only-not-a-real-key")
     monkeypatch.setenv("ENABLE_EXTERNAL_LLM_REFINEMENT", "true")
-    monkeypatch.setattr(
-        llm_analyzer, "_client", lambda: fake_client
-    )
+    monkeypatch.setattr(groq_client, "chat", fake_chat)
 
     finding = {
         "capability": f"token {fake_secret}",
         "category": "credential exposure",
         "file_path": f"config-{fake_secret}.py",
-        "snippet": f'API_KEY = "{fake_secret}"',
+        "snippet": f'API_KEY = "{fake_secret}"  # {fake_groq_key}',
         "confidence": 0.5,
     }
 
@@ -118,13 +103,17 @@ def test_external_llm_request_does_not_contain_fake_secret(monkeypatch):
 
     assert captured, "Expected the mocked LLM request to be made"
     assert fake_secret not in str(captured)
-    assert result["confidence"] == 0.8
-    assert result["_llm_suggested_false_positive"] is False
+    assert fake_groq_key not in str(captured)
+    # Static confidence is preserved; the model's view is stored separately.
+    assert result["confidence"] == 0.5
+    assert result["llm_status"] == "completed"
+    assert result["llm_confidence"] == 0.8
+    assert result["llm_suggested_false_positive"] is False
 
 
 
 def test_external_llm_requires_explicit_enable(monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "secret")
+    monkeypatch.setenv("GROQ_API_KEY", "secret")
     monkeypatch.delenv("ENABLE_EXTERNAL_LLM_REFINEMENT", raising=False)
     from app.privacy import external_llm_enabled
     assert external_llm_enabled() is False

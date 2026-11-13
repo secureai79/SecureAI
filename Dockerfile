@@ -21,6 +21,9 @@ COPY backend /app/backend
 COPY frontend /app/frontend
 COPY demo_repo /app/demo_repo
 COPY scripts /app/scripts
+COPY examples /app/examples
+COPY action.yml /app/action.yml
+COPY docs /app/docs
 COPY README.md VALIDATION_REPORT.md /app/
 
 WORKDIR /app/backend

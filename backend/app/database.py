@@ -161,6 +161,20 @@ def _ensure_legacy_columns():
                                 f"{column_name} VARCHAR"
                             )
                         )
+        # Advisory LLM triage columns.
+        llm_cols = {
+            "llm_status": "VARCHAR",
+            "llm_confidence": "FLOAT",
+            "llm_ai_connected": "BOOLEAN",
+            "llm_human_approval_detected": "BOOLEAN",
+            "llm_limit_detected": "BOOLEAN",
+            "llm_suggested_false_positive": "BOOLEAN",
+        }
+        with engine.begin() as conn:
+            for name, sql_type in llm_cols.items():
+                if name not in cols:
+                    conn.execute(text(f"ALTER TABLE findings ADD COLUMN {name} {sql_type}"))
+
             # GitHub App installation ownership validation.
     if "oauth_states" in tables:
         cols = {

@@ -9,6 +9,7 @@ from typing import Any
 SECRET_PATTERNS = [
     re.compile(r"(?i)(sk-[A-Za-z0-9_-]{16,})"),
     re.compile(r"(?i)(sk_(?:live|test)_[A-Za-z0-9]{12,})"),
+    re.compile(r"(gsk_[A-Za-z0-9]{20,})"),
     re.compile(r"(?i)(gh[pors]_[A-Za-z0-9]{20,})"),
     re.compile(r"(?i)(github_pat_[A-Za-z0-9_]{20,})"),
     re.compile(r"(?i)(xox[baprs]-[A-Za-z0-9-]{10,})"),

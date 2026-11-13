@@ -45,6 +45,5 @@ openapi-diagnostic.json
 
 # Never part of the image
 .env.production
-docs
 dist
 .github

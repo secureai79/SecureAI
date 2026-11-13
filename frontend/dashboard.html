@@ -237,6 +237,10 @@ body[data-page="history"] #repoCard,body[data-page="history"] #improveBanner,bod
 .detail-box{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .code{margin:10px 0;padding:12px 14px;background:var(--code);border:1px solid var(--line);border-radius:10px;font:12.5px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre;color:var(--text)}
 .why-line{font-size:13px;margin-top:8px}.evidence-list{font-size:12.5px;color:var(--muted);margin:10px 0 0;padding-left:18px;line-height:1.7}
+.ai-only{display:none}
+body.ai-on .ai-only{display:inline-block}
+.ai-note{font-size:12px;opacity:.75;margin:6px 0 0}
+.ai-steps{margin:6px 0 0 18px;padding:0}
 .fix-cta{margin-top:10px;padding:12px;border-radius:10px;background:rgba(122,105,233,.1);border:1px solid rgba(122,105,233,.3);font-size:13px}
 .detail-actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
 .fix-list{margin:14px 0}.potential-line{font-size:15px}.points-big{color:var(--green);font-weight:800}
@@ -1470,6 +1474,27 @@ function renderCapabilities(findings) {
 
 let activeFindingFilter = 'all';
 
+function llmAssessmentHtml(f) {
+  const box = txt => '<div class="top-risk-loc" style="margin-top:6px;">' + txt + '</div>';
+  if (f.llm_status === 'completed') {
+    const yn = v => v === true ? 'yes' : v === false ? 'no' : 'unknown';
+    const conf = (f.llm_confidence * 100).toFixed(0) + '% model confidence';
+    if (f.llm_ai_connected === false) {
+      return box('AI triage (advisory): model sees no AI link &mdash; likely noise &middot; ' + conf +
+        (f.llm_suggested_false_positive ? ' &middot; suggests false positive' : '') + ' &middot; finding kept');
+    }
+    return box('AI triage (advisory): ' + conf + ' &middot; AI-connected: ' + yn(f.llm_ai_connected) +
+      ' &middot; human approval: ' + yn(f.llm_human_approval_detected) +
+      ' &middot; hard limit: ' + yn(f.llm_limit_detected) +
+      (f.llm_suggested_false_positive ? ' &middot; model suggests this may be a false positive (finding kept)' : ''));
+  }
+  if (f.llm_status === 'failed') return box('AI triage unavailable for this finding.');
+  if (f.llm_status === 'not_run' && f.finding_domain === 'AI_SAFETY') {
+    return box('AI triage not run for this finding (per-scan limit reached, or triage is turned off).');
+  }
+  return '';
+}
+
 function isPotentialLeadFinding(finding) {
   return (
     finding.scored === false ||
@@ -1633,6 +1658,7 @@ function renderFilteredFindings() {
       .join('');
 }
 async function loadFindings() {
+  loadAiStatus();
   const r = await fetch(api() + '/scans/' + scanId + '/findings', { headers: headers() });
   if (!r.ok) return;
   const findings = await r.json();
@@ -1704,6 +1730,8 @@ function toggleTopRiskDetail(findingId) {
     '<div class="detail-actions">' +
       '<button class="secondary" onclick="event.stopPropagation(); resolveFinding(\'' + f.id + '\')" ' + (f.status==='resolved'?'disabled':'') + '>Mark resolved</button>' +
       '<button onclick="event.stopPropagation(); showFix(\'' + f.id + '\', \'fix-topdetail-' + f.id + '\')">Suggest a fix</button>' +
+      '<button class="secondary ai-only" onclick="event.stopPropagation(); explainFinding(\'' + f.id + '\', \'fix-topdetail-' + f.id + '\')">Explain</button>' +
+      '<button class="ai-only" onclick="event.stopPropagation(); aiFix(\'' + f.id + '\', \'fix-topdetail-' + f.id + '\')">AI fix</button>' +
     '</div>' +
     '<div id="fix-topdetail-' + f.id + '"></div>';
 }
@@ -1726,11 +1754,14 @@ function renderFinding(f) {
       '<div class="top-risk-title" style="margin-top:8px;">' + esc(f.title) + '</div>' +
       '<div class="top-risk-loc">' + esc(f.file_path) + ':' + f.line_number + ' &middot; confidence ' + (f.confidence*100).toFixed(0) + '%</div>' +
       (f.snippet ? '<div class="code">' + esc(f.snippet) + '</div>' : '') +
+      llmAssessmentHtml(f) +
       '<ul class="evidence-list">' + (f.evidence||[]).map(e => '<li>' + esc(e) + '</li>').join('') + '</ul>' +
       '<div class="why-line">?? ' + esc(f.recommendation) + '</div>' +
       '<div class="detail-actions">' +
         '<button class="secondary" onclick="resolveFinding(\'' + f.id + '\')" ' + (f.status==='resolved'?'disabled':'') + '>Mark resolved</button>' +
         '<button onclick="showFix(\'' + f.id + '\', \'fix-' + f.id + '\')">Suggest a fix</button>' +
+        '<button class="secondary ai-only" onclick="explainFinding(\'' + f.id + '\', \'fix-' + f.id + '\')">Explain</button>' +
+        '<button class="ai-only" onclick="aiFix(\'' + f.id + '\', \'fix-' + f.id + '\')">AI fix</button>' +
       '</div>' +
       '<div id="fix-' + f.id + '"></div>' +
     '</div>'
@@ -1773,6 +1804,92 @@ async function showFix(findingId, boxId) {
       '<div class="hint" style="margin:6px 0 10px;">' + esc(fix.note) + '</div>' +
       '<button onclick="event.stopPropagation(); applyFix(\'' + findingId + '\', \'' + boxId + '\')">Apply suggested patch &amp; rescan</button>' +
     '</div>';
+}
+
+// ---- AI assistance (advisory; shown only when the server has it enabled) ----
+let aiStatusChecked = false;
+const pendingAiFixes = {};
+
+async function loadAiStatus() {
+  if (aiStatusChecked) return;
+  aiStatusChecked = true;
+  try {
+    const r = await fetch(api() + '/ai/status', { headers: headers() });
+    if (r.ok && (await r.json()).enabled) document.body.classList.add('ai-on');
+  } catch (e) { aiStatusChecked = false; }
+}
+
+async function aiRequest(path, boxId, busyText) {
+  const el = document.getElementById(boxId);
+  el.style.display = 'block';
+  el.innerHTML = '<div class="hint" style="margin:8px 0 0;">' + esc(busyText) + '</div>';
+  let r, data = {};
+  try {
+    r = await fetch(api() + path, { method: 'POST', headers: headers() });
+    data = await r.json();
+  } catch (e) {
+    el.innerHTML = '<div class="error">Could not reach the server.</div>';
+    return null;
+  }
+  if (!r.ok) {
+    el.innerHTML = '<div class="error">' + esc(data.detail || 'Request failed.') + '</div>';
+    return null;
+  }
+  return data;
+}
+
+async function explainFinding(findingId, boxId) {
+  const d = await aiRequest('/findings/' + findingId + '/explain', boxId, 'Writing an explanation...');
+  if (!d) return;
+  document.getElementById(boxId).innerHTML =
+    '<div class="fix-cta">' +
+      '<div style="font-weight:600; margin-bottom:6px;">What this means</div>' + esc(d.summary) +
+      '<div style="font-weight:600; margin:10px 0 6px;">How it could go wrong</div>' + esc(d.attack_scenario) +
+      '<div style="font-weight:600; margin:10px 0 0;">What to do</div>' +
+      '<ol class="ai-steps">' + d.remediation.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' +
+      '<div class="ai-note">AI-generated and advisory. It does not change this finding or your Safety Score.</div>' +
+    '</div>';
+}
+
+async function aiFix(findingId, boxId) {
+  const d = await aiRequest('/findings/' + findingId + '/ai-fix', boxId, 'Generating a patch for review...');
+  if (!d) return;
+  pendingAiFixes[findingId] = d;
+  document.getElementById(boxId).innerHTML =
+    '<div class="fix-cta">' +
+      '<div style="font-weight:600; margin-bottom:6px;">AI-suggested fix</div>' + esc(d.explanation) +
+      '<div class="code">' + esc(d.diff) + '</div>' +
+      (d.followups && d.followups.length
+        ? '<div style="font-weight:600; margin:8px 0 0;">You still need to decide</div><ul class="ai-steps">' +
+          d.followups.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
+      '<div class="hint" style="margin:6px 0 10px;">' + esc(d.note) + '</div>' +
+      '<button onclick="event.stopPropagation(); applyAiFix(\'' + findingId + '\', \'' + boxId + '\')">Apply patch, rescan &amp; verify</button>' +
+    '</div>';
+}
+
+async function applyAiFix(findingId, boxId) {
+  const box = document.getElementById(boxId);
+  box.insertAdjacentHTML('beforeend', '<div class="hint" style="margin:8px 0 0;">Applying, rescanning and verifying...</div>');
+  const r = await fetch(api() + '/findings/' + findingId + '/ai-fix/apply', {
+    method: 'POST', headers: headers(), body: JSON.stringify({ fix: pendingAiFixes[findingId] }),
+  });
+  const result = await r.json();
+  if (!r.ok) {
+    box.insertAdjacentHTML('beforeend', '<div class="error">' + esc(result.detail || 'Could not apply the patch.') + '</div>');
+    return;
+  }
+  if (!result.applied) {
+    box.insertAdjacentHTML('beforeend', '<div class="error">Not kept: ' + esc(result.reason) + ' Your file is back to how it was.</div>');
+    return;
+  }
+  box.insertAdjacentHTML('beforeend', '<div class="why-line">Applied and verified (' + esc(result.verdict) + ').</div>');
+  scanId = result.rescan_id;
+  showImprovement(result.score_before, result.score_after);
+  await loadScore();
+  await loadFindings();
+  await loadFixMyScore();
+  await loadGraph();
+  await loadRegression();
 }
 
 async function applyFix(findingId, boxId) {
