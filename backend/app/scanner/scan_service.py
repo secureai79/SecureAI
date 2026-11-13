@@ -517,7 +517,7 @@ def run_scan_isolated(db: Session, repository: models.Repository, local_path: st
             return fail("Scan worker returned an invalid result.")
         if "error" in result:
             return fail(result["error"])
-        return _persist_scan_result(db, repository, scan, result, allow_llm=False)
+        return _persist_scan_result(db, repository, scan, result, allow_llm=True)
     except Exception as exc:
         db.rollback()
         return fail(str(exc))

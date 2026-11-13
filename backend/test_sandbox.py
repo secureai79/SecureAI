@@ -322,3 +322,49 @@ def test_async_queue_uses_the_sandbox_in_isolated_mode(env, monkeypatch):
         time.sleep(0.2)
     assert s["status"] == "completed" and calls["n"] == 1
     assert c.get(f"/scans/{s['id']}/findings", headers=h).json()
+
+def test_isolated_scan_runs_llm_refinement_in_parent_and_persists_result(env, monkeypatch):
+    from app import models
+    from app.scanner import scan_service
+
+    c, h, rid, repo = env
+    fake_worker(monkeypatch, good_result())
+
+    calls = {"count": 0}
+
+    def fake_refine(findings):
+        calls["count"] += 1
+        return [
+            {
+                **finding,
+                "llm_status": "completed",
+                "llm_confidence": 0.91,
+                "llm_ai_connected": True,
+                "llm_human_approval_detected": False,
+                "llm_limit_detected": False,
+                "llm_suggested_false_positive": False,
+            }
+            for finding in findings
+        ]
+
+    monkeypatch.setattr(
+        scan_service.llm_analyzer,
+        "refine_findings",
+        fake_refine,
+    )
+
+    status, error, _, scan_id = run_isolated(rid)
+
+    assert status == "completed", error
+    assert calls["count"] == 1, "Parent process did not invoke LLM refinement"
+
+    with session() as db:
+        finding = db.query(models.Finding).filter_by(scan_id=scan_id).one()
+
+        assert finding.llm_status == "completed"
+        assert finding.llm_confidence == 0.91
+        assert finding.llm_ai_connected is True
+
+        # LLM triage must not overwrite deterministic scanner results.
+        assert finding.severity == GOOD_FINDING["severity"]
+        assert finding.confidence == GOOD_FINDING["confidence"]
