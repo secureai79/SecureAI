@@ -212,6 +212,13 @@ class Finding(Base):
     impact_level = Column(String, nullable=True)
     control_status = Column(String, nullable=True)
     capability_chain = Column(JSON, nullable=True)
+    # Advisory LLM triage, kept separate from the static-analysis fields above.
+    llm_status = Column(String, nullable=True)   # completed | failed | not_run
+    llm_confidence = Column(Float, nullable=True)
+    llm_ai_connected = Column(Boolean, nullable=True)
+    llm_human_approval_detected = Column(Boolean, nullable=True)
+    llm_limit_detected = Column(Boolean, nullable=True)
+    llm_suggested_false_positive = Column(Boolean, nullable=True)
     function_name = Column(String, nullable=True)
     call_chain = Column(String, nullable=True)
     _snippet_ciphertext = Column("snippet", Text, nullable=True)

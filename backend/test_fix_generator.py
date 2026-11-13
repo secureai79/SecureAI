@@ -34,6 +34,15 @@ def isolated_demo_repo(tmp_path):
     src = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "demo_repo"))
     dst = tmp_path / "demo_repo_copy"
     shutil.copytree(src, dst)
+
+    for copied_path in (dst, *dst.rglob("*")):
+        if not copied_path.is_symlink():
+            os.chmod(
+                copied_path,
+                copied_path.stat().st_mode
+                | (0o700 if copied_path.is_dir() else 0o600),
+            )
+
     return str(dst)
 
 

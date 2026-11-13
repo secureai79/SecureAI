@@ -50,6 +50,22 @@ def _risk_label_for_score(label: str) -> str:
     return str(label or "UNKNOWN").replace(" RISK RISK", " RISK").strip()
 
 
+def _triage_line(f) -> str | None:
+    """One advisory line for the optional LLM triage; None when the model did not assess this finding."""
+    if getattr(f, "llm_status", None) != "completed":
+        return None
+    yn = lambda v: "yes" if v is True else "no" if v is False else "unknown"
+    if getattr(f, "llm_ai_connected", None) is False:
+        head = "model sees no AI link - likely noise (finding kept)"
+    else:
+        head = (f"AI-connected: {yn(getattr(f, 'llm_ai_connected', None))}, "
+                f"human approval: {yn(getattr(f, 'llm_human_approval_detected', None))}, "
+                f"hard limit: {yn(getattr(f, 'llm_limit_detected', None))}")
+    conf = getattr(f, "llm_confidence", None)
+    conf_txt = f" ({conf * 100:.0f}% model confidence)" if isinstance(conf, (int, float)) else ""
+    return f"<b>AI triage (advisory):</b> {_safe(head)}{conf_txt}"
+
+
 def _friendly_capability(finding) -> str:
     mapping = {
         "delete": "Possible database deletion",
@@ -255,6 +271,8 @@ def build_scan_report_pdf(repository, scan, findings, score_result, regression=N
             story.append(Paragraph(
                 f"<b>Where:</b> {_safe(f.file_path)}:{f.line_number} &nbsp; <b>Confidence:</b> {_confidence_label(f.confidence)} ({(f.confidence or 0)*100:.0f}%)",
                 styles["Bodyr"]))
+            if _triage_line(f):
+                story.append(Paragraph(_triage_line(f), styles["Bodyr"]))
             if f.capability_chain:
                 story.append(Paragraph(f"<b>How the data moves:</b> {_safe(' → '.join(str(x) for x in f.capability_chain))}", styles["Bodyr"]))
             if f.snippet:
@@ -317,6 +335,8 @@ def build_scan_report_pdf(repository, scan, findings, score_result, regression=N
             story.append(Paragraph(
                 "<b>What we found:</b> We found code or text that looks related to this action, but the scanner could not prove that AI-generated information can reach it.",
                 styles["Bodyr"]))
+            if _triage_line(f):
+                story.append(Paragraph(_triage_line(f), styles["Bodyr"]))
             if f.capability_chain:
                 story.append(Paragraph(f"<b>What we can see:</b> {_safe(' → '.join(str(x) for x in f.capability_chain))}", styles["Bodyr"]))
             story.append(Paragraph(f"<b>What you can do:</b> {_safe(f.recommendation)}", styles["Bodyr"]))

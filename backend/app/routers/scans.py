@@ -3,11 +3,12 @@ import re
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import Response
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from .. import models, schemas, auth
 from ..database import get_db
-from ..scanner import risk_engine, scan_service, fix_generator, report_generator
+from ..scanner import risk_engine, scan_service, fix_generator, report_generator, ai_assist
 
 router = APIRouter(tags=["scans"])
 
@@ -325,6 +326,140 @@ def apply_finding_fix(finding_id: str, db: Session = Depends(get_db), user: mode
 
     return {
         "applied": result,
+        "score_before": score_before,
+        "score_after": new_scan.score,
+        "rescan_id": new_scan.id,
+        "rescan_status": new_scan.status,
+    }
+
+
+# --------------------------------------------------------------------------- AI assistance
+# Advisory only: nothing here changes a finding's severity or the Safety Score. See
+# scanner/ai_assist.py for the safety model.
+
+
+class AIFixApplyRequest(BaseModel):
+    fix: dict
+
+
+def _run_ai(fn, *args, **kwargs):
+    try:
+        return fn(*args, **kwargs)
+    except ai_assist.AIAssistUnavailable as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    except ai_assist.AIAssistRefused as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+def _local_repo_root(finding: models.Finding, db: Session) -> tuple[models.Scan, models.Repository, str]:
+    scan = db.query(models.Scan).filter(models.Scan.id == finding.scan_id).first()
+    repository = db.query(models.Repository).filter(models.Repository.id == scan.repository_id).first()
+    if not repository.repo_url.startswith("file://"):
+        raise HTTPException(
+            status_code=400,
+            detail="AI fixes need the source on disk, which only local (file://) repositories provide. "
+                   "Hosted repositories are scanned in a temporary workspace and not retained. "
+                   "Use the explanation and recommendation for this finding.",
+        )
+    return scan, repository, repository.repo_url[len("file://"):]
+
+
+@router.get("/ai/status")
+def ai_status(user: models.User = Depends(auth.get_current_user)):
+    return {"enabled": ai_assist.ai_assist_enabled()}
+
+
+@router.post("/findings/{finding_id}/explain")
+def explain_finding(finding_id: str, db: Session = Depends(get_db), user: models.User = Depends(auth.get_current_user)):
+    """Plain-English explanation of a finding. Sends redacted metadata only, never source code."""
+    finding = _get_owned_finding(finding_id, db, user)
+    return _run_ai(ai_assist.explain_finding, finding, user.organization_id)
+
+
+@router.post("/scans/{scan_id}/ai-summary")
+def ai_scan_summary(scan_id: str, db: Session = Depends(get_db), user: models.User = Depends(auth.get_current_user)):
+    """Executive summary of a scan, written from finding metadata only."""
+    scan = _get_owned_scan(scan_id, db, user)
+    findings = db.query(models.Finding).filter(models.Finding.scan_id == scan.id).all()
+    return _run_ai(ai_assist.summarize_scan, scan.id, scan.score, findings, user.organization_id)
+
+
+@router.post("/findings/{finding_id}/ai-fix")
+def ai_fix_preview(finding_id: str, db: Session = Depends(get_db), user: models.User = Depends(auth.get_current_user)):
+    """Generate an AI-written patch for review. Local repositories only. Modifies nothing."""
+    finding = _get_owned_finding(finding_id, db, user)
+    _, _, root_dir = _local_repo_root(finding, db)
+    return _run_ai(ai_assist.propose_fix, finding, root_dir, user.organization_id)
+
+
+@router.post("/findings/{finding_id}/ai-fix/apply")
+def ai_fix_apply(finding_id: str, body: AIFixApplyRequest, db: Session = Depends(get_db),
+                 user: models.User = Depends(auth.get_current_user)):
+    """Apply a previewed AI patch, rescan, and keep it only if the finding actually improved.
+
+    The patch is re-validated against the file as it is now. If the rescan fails, the finding is
+    still present at the same severity, the score drops, or a new serious finding appears, the
+    file is restored to exactly what it was.
+    """
+    finding = _get_owned_finding(finding_id, db, user)
+    scan, repository, root_dir = _local_repo_root(finding, db)
+    if not finding.line_number:
+        raise HTTPException(status_code=422, detail="This finding has no source location to patch.")
+
+    old_findings = db.query(models.Finding).filter(models.Finding.scan_id == scan.id).all()
+    old_fingerprints = {f.fingerprint for f in old_findings}
+    score_before = risk_engine.calculate_score(
+        [{"severity": f.severity, "status": f.status, "scored": f.scored} for f in old_findings]
+    )["score"]
+
+    applied = _run_ai(ai_assist.apply_proposed_fix, root_dir, body.fix, finding.line_number)
+
+    def _revert(reason: str):
+        ai_assist.restore_file(applied["target"], applied["original_text"])
+        try:  # keep the repository's latest scan consistent with the restored file
+            scan_service.run_scan(db, repository)
+        except Exception:
+            pass
+        return {"applied": False, "reverted": True, "reason": reason, "score_before": score_before}
+
+    try:
+        new_scan = scan_service.run_scan(db, repository)
+    except Exception:
+        return _revert("The rescan failed, so the change was reverted.")
+    if new_scan.status != "completed":
+        return _revert("The rescan did not complete, so the change was reverted.")
+
+    new_findings = db.query(models.Finding).filter(models.Finding.scan_id == new_scan.id).all()
+    remaining = [f for f in new_findings if finding.fingerprint and f.fingerprint == finding.fingerprint]
+    rank = ai_assist.SEVERITY_RANK
+    old_rank = rank.get(str(finding.severity).upper(), 0)
+    if not remaining:
+        verdict = "removed"
+    elif min(rank.get(str(f.severity).upper(), 0) for f in remaining) < old_rank:
+        verdict = "downgraded"
+    else:
+        verdict = "unchanged"
+
+    introduced = [
+        f for f in new_findings
+        if f.scored and f.fingerprint not in old_fingerprints and rank.get(str(f.severity).upper(), 0) >= 3
+    ]
+    if verdict == "unchanged":
+        return _revert("The rescan still reports this finding at the same severity, so the change was reverted.")
+    if introduced:
+        return _revert("The change introduced a new high-severity finding, so it was reverted.")
+    if new_scan.score is not None and score_before is not None and new_scan.score < score_before:
+        return _revert("The Safety Score went down after the change, so it was reverted.")
+
+    finding.status = "resolved"
+    db.commit()
+    return {
+        "applied": True,
+        "reverted": False,
+        "verdict": verdict,
+        "file_path": applied["file_path"],
         "score_before": score_before,
         "score_after": new_scan.score,
         "rescan_id": new_scan.id,

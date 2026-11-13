@@ -24,6 +24,12 @@ _LOCK = threading.Lock()
 _BUCKETS: dict[str, collections.deque[float]] = {}
 _MAX_BUCKETS = 20_000
 _SCAN_PATH = re.compile(r"^/repositories/[^/]+/scan$")
+_AI_PATHS = (
+    (re.compile(r"^/findings/[^/]+/explain$"), "/findings/{id}/explain"),
+    (re.compile(r"^/findings/[^/]+/ai-fix$"), "/findings/{id}/ai-fix"),
+    (re.compile(r"^/findings/[^/]+/ai-fix/apply$"), "/findings/{id}/ai-fix/apply"),
+    (re.compile(r"^/scans/[^/]+/ai-summary$"), "/scans/{id}/ai-summary"),
+)
 
 RULES = {
     "/auth/login": (10, 60),
@@ -46,6 +52,11 @@ RULES = {
     "/auth/2fa/recovery-codes": (10, 900),
     "/repositories": (30, 60),
     "/repositories/{id}/scan": (10, 60),
+    # Model-backed endpoints cost money; also capped per org per day in scanner/ai_assist.py.
+    "/findings/{id}/explain": (20, 60),
+    "/findings/{id}/ai-fix": (10, 60),
+    "/findings/{id}/ai-fix/apply": (10, 60),
+    "/scans/{id}/ai-summary": (10, 60),
 }
 
 
@@ -56,6 +67,9 @@ def _enabled() -> bool:
 def normalize_path(path: str) -> str:
     if _SCAN_PATH.match(path):
         return "/repositories/{id}/scan"
+    for pattern, route in _AI_PATHS:
+        if pattern.match(path):
+            return route
     return path
 
 

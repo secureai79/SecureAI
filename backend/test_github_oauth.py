@@ -14,6 +14,7 @@ from mock_http import MockRouter
 def client_and_headers(tmp_path, monkeypatch):
     db_file = tmp_path / "oauth_test.db"
     monkeypatch.setenv("ENVIRONMENT", "development")
+    monkeypatch.delenv("FRONTEND_URL", raising=False)
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{db_file}")
     monkeypatch.setenv("GITHUB_CLIENT_ID", "test-client-id")
     monkeypatch.setenv("GITHUB_CLIENT_SECRET", "test-client-secret")

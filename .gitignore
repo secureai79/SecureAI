@@ -70,3 +70,10 @@ temp/
 
 # ---- Generated benchmark fixtures (contain deliberately risky / fake-key samples) ----
 benchmark/cases/
+.env
+secrets/
+dist/
+__pycache__/
+*.db
+*.patch
+scripts/recover_env.sh

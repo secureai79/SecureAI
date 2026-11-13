@@ -24,7 +24,7 @@ AGENT = textwrap.dedent('''
 SECRETS = {
     "DATABASE_URL": "postgresql://u:SUPERSECRET@db/x", "JWT_SECRET": "j" * 40,
     "GITHUB_TOKEN_ENCRYPTION_KEY": "k" * 44, "SOURCE_EVIDENCE_ENCRYPTION_KEY": "s" * 44,
-    "GITHUB_APP_PRIVATE_KEY": "-----BEGIN PRIVATE KEY-----", "ANTHROPIC_API_KEY": "sk-ant-secret",
+    "GITHUB_APP_PRIVATE_KEY": "-----BEGIN PRIVATE KEY-----", "GROQ_API_KEY": "gsk_secret", "ANTHROPIC_API_KEY": "sk-ant-secret",
     "GITHUB_CLIENT_SECRET": "ghsecret", "GITHUB_INSTALLATION_TOKEN": "ghs_secret",
 }
 
@@ -86,9 +86,13 @@ def test_sandbox_environment_is_an_allow_list_with_no_secrets(monkeypatch, tmp_p
     assert not (set(SECRETS) & set(sandbox_env))
     assert "SUPERSECRET" not in json.dumps(sandbox_env)
     assert sandbox_env["MAX_SCAN_FILES"] == "123" and sandbox_env["HOME"] == str(tmp_path)
-    allowed = {"PATH", "PYTHONPATH", "HOME", "TMPDIR", "LANG", "PYTHONDONTWRITEBYTECODE", "MAX_SCAN_FILES",
-               "MAX_SCAN_BYTES", "SCAN_WORKER_CPU_SECONDS", "SCAN_WORKER_MEMORY_MB", "SCAN_WORKER_FILE_MB",
-               "SANDBOX_NO_NETWORK",
+    allowed = {
+    "PATH", "PYTHONPATH", "HOME", "TMPDIR", "LANG",
+    "PYTHONDONTWRITEBYTECODE",
+    "MAX_SCAN_FILES", "MAX_SCAN_BYTES",
+    "MAX_SCAN_FILE_BYTES", "SCAN_TIME_BUDGET_SECONDS",
+    "SCAN_WORKER_CPU_SECONDS", "SCAN_WORKER_MEMORY_MB",
+    "SCAN_WORKER_FILE_MB", "SANDBOX_NO_NETWORK",
                # Windows-only system variables (not secrets); absent on Linux
                "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "PATHEXT", "TEMP", "TMP", "USERPROFILE"}
     assert set(sandbox_env) <= allowed

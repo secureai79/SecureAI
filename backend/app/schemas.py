@@ -155,6 +155,12 @@ class FindingOut(BaseModel):
     impact_level: str | None = None
     control_status: str | None = None
     capability_chain: list | None = None
+    llm_status: str | None = None
+    llm_confidence: float | None = None
+    llm_ai_connected: bool | None = None
+    llm_human_approval_detected: bool | None = None
+    llm_limit_detected: bool | None = None
+    llm_suggested_false_positive: bool | None = None
     scored: bool = True
     potential_points: int | None = None
     snippet: str | None = None

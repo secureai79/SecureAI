@@ -1,7 +1,6 @@
 # Pinned, audited runtime set (pip-audit clean). Regenerate: pip install -r requirements.txt && pip freeze
 annotated-doc==0.0.5
 annotated-types==0.8.0
-anthropic==2.2.0
 anyio==4.15.1
 certifi==2026.10.23
 cffi==2.1.1
@@ -9,7 +8,6 @@ charset-normalizer==3.5.2
 click==8.5.0
 cryptography==50.0.2
 dnspython==2.9.0
-docstring_parser==0.18.0
 email-validator==2.3.0
 fastapi==0.161.1
 h11==0.16.0
@@ -20,7 +18,6 @@ httpx==0.28.1
 httpx2==2.16.0
 idna==3.20
 iniconfig==2.3.1
-jiter==0.17.0
 opentelemetry-api==1.45.1
 packaging==26.3
 pillow==13.0.0
