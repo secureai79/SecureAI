@@ -1,4 +1,5 @@
 import datetime as dt
+from typing import Union
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
@@ -68,7 +69,7 @@ def _notice_due(email: str, every_seconds: int = 600) -> bool:
     return True
 
 
-@router.post("/signup", response_model=schemas.SignupResponse | schemas.SignupPending)
+@router.post("/signup", response_model=Union[schemas.SignupResponse, schemas.SignupPending])
 def signup(body: schemas.SignupRequest, request: Request, db: Session = Depends(get_db)):
     try:
         auth.validate_password(body.password)
@@ -117,7 +118,7 @@ def signup(body: schemas.SignupRequest, request: Request, db: Session = Depends(
     )
 
 
-@router.post("/login", response_model=schemas.TokenResponse | schemas.MfaChallenge)
+@router.post("/login", response_model=Union[schemas.TokenResponse, schemas.MfaChallenge])
 def login(body: schemas.LoginRequest, request: Request, db: Session = Depends(get_db)):
     email = auth.normalize_email(body.email)
     user = db.query(models.User).filter(models.User.email == email).first()

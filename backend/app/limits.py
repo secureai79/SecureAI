@@ -7,7 +7,8 @@ one-line change (``organization.plan = "team"``); nothing else in the scanner ne
 
 All base values come from environment variables so an operator can tune them for the host's RAM/CPU.
 """
-import os, Optional
+import os
+from typing import Optional
 
 # Multipliers applied to the base limits. Add a plan here and set organization.plan to use it.
 PLAN_MULTIPLIERS = {"pilot": 1, "team": 2, "business": 5}

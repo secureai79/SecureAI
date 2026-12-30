@@ -1,4 +1,6 @@
-import datetime as dt, Optional
+import datetime as dt
+from datetime import datetime
+from typing import Optional
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
@@ -104,7 +106,7 @@ class RepositoryOut(BaseModel):
     repo_name: str
     repo_url: str
     provider: str
-    last_scanned_at: dt.Optional[datetime] = None
+    last_scanned_at: Optional[datetime] = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -114,7 +116,7 @@ class ScanOut(BaseModel):
     repository_id: str
     status: str
     started_at: dt.datetime
-    finished_at: dt.Optional[datetime] = None
+    finished_at: Optional[datetime] = None
     score: Optional[int] = None
     error: Optional[str] = None
     coverage: Optional[dict] = None

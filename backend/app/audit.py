@@ -1,5 +1,6 @@
 """Append-only security audit trail (who did what, when, from where)."""
-import json, Optional
+import json
+from typing import Optional
 import logging
 
 from fastapi import Request

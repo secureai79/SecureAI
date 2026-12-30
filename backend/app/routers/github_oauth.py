@@ -5,7 +5,8 @@ repository-scoped, read-only access and avoids broad user OAuth permissions.
 The legacy OAuth-App flow remains available only when explicitly enabled for
 existing installations/migrations.
 """
-import base64, Optional
+import base64
+from typing import Optional
 import datetime as dt
 import hashlib
 import os

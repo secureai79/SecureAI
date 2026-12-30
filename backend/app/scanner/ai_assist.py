@@ -20,7 +20,8 @@ Design rules (they mirror llm_analyzer.py):
 """
 from __future__ import annotations
 
-import ast, Optional
+import ast
+from typing import Optional
 import collections
 import datetime as dt
 import difflib

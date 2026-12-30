@@ -9,7 +9,8 @@ Security properties
   key and carries purpose="mfa", so it can never be presented as an access token.
 * Recovery codes: 80 bits, shown once, stored only as SHA-256 digests, single use.
 """
-import base64, Optional
+import base64
+from typing import Optional
 import datetime as dt
 import hashlib
 import hmac

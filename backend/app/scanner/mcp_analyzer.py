@@ -159,7 +159,7 @@ def _line_of(text: str, needle: str) -> int:
     return text.count("\n", 0, i) + 1 if i >= 0 else 1
 
 
-def _pkg_pinned(cmd: str, args: list) -> tuple[bool, str] | None:
+def _pkg_pinned(cmd: str, args: list) -> Optional[tuple[bool, str]]:
     """(pinned?, package) for npx/uvx/pipx/docker launchers, else None."""
     base = posixpath.basename(cmd.replace("\\", "/")).lower().removesuffix(".exe").removesuffix(".cmd")
     rest = [a for a in args if isinstance(a, str)]

@@ -16,7 +16,8 @@ Design notes
 """
 from __future__ import annotations
 
-import html, Optional
+import html
+from typing import Optional
 import logging
 import os
 import smtplib

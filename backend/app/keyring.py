@@ -4,7 +4,8 @@ Set the env var to one key, or a comma-separated list: the FIRST key encrypts,
 every key can decrypt. Rotate by prepending a new key, then (after re-encrypting
 or letting old data expire) removing the old one.
 """
-import os, Optional
+import os
+from typing import Optional
 
 from cryptography.fernet import Fernet, MultiFernet
 

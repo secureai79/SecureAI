@@ -1,5 +1,6 @@
 """Application-level encryption for optional stored source evidence."""
-import os, Optional
+import os
+from typing import Optional
 from cryptography.fernet import Fernet, InvalidToken
 
 from .keyring import build_fernet

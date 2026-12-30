@@ -14,7 +14,8 @@ restart ``recover_orphans`` closes anything that was queued/running instead of l
 stuck. For several API instances, move this to a shared broker (Redis/SQS) - the job
 function and the status model stay the same.
 """
-import datetime as dt, Optional
+import datetime as dt
+from typing import Optional
 import logging
 import os
 import threading

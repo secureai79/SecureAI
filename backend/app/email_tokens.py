@@ -5,7 +5,8 @@
 * Consuming a token is a single conditional UPDATE, so two concurrent requests can never both win.
 * Issuing a new token retires older unused tokens of the same purpose for that user.
 """
-import datetime as dt, Optional
+import datetime as dt
+from typing import Optional
 import hashlib
 import secrets
 
@@ -46,7 +47,7 @@ def issue(db: Session, user: models.User, purpose: str, ttl: dt.timedelta) -> st
     return raw
 
 
-def consume(db: Session, raw: str, purpose: str) -> models.Optional[User]:
+def consume(db: Session, raw: str, purpose: str) -> Optional[models.User]:
     """Return the owning user and burn the token, or None if it is unknown/used/expired."""
     if not raw or len(raw) > 200:
         return None

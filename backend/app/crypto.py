@@ -6,7 +6,8 @@ key can decrypt, which allows rotation):
   2. GITHUB_TOKEN_ENCRYPTION_KEY
   3. a key derived from JWT_SECRET (so development works with no extra configuration)
 """
-import base64, Optional
+import base64
+from typing import Optional
 import hashlib
 import hmac
 import os

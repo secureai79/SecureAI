@@ -4,7 +4,8 @@ Roles: owner (one per workspace, full control) > admin (manage members, GitHub, 
 (add repositories, run scans, read results). Invitation tokens are 256-bit, single-use, expire, and are
 stored only as SHA-256 digests; the link carries the token in the URL fragment.
 """
-import datetime as dt, Optional
+import datetime as dt
+from typing import Optional
 import hashlib
 import secrets
 

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-import datetime as dt, Optional
+import datetime as dt
+from typing import Optional
 from io import BytesIO
 from html import escape
 from collections import Counter
