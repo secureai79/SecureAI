@@ -143,7 +143,7 @@ def revoke_invitation(invitation_id: str, request: Request,
     return {"revoked": True}
 
 
-def _live_invitation(db: Session, raw: str) -> models.Optional[Invitation]:
+def _live_invitation(db: Session, raw: str) -> Optional[models.Invitation]:
     inv = db.query(models.Invitation).filter(models.Invitation.token_hash == _digest(raw)).first()
     if inv is None or inv.accepted_at is not None or inv.revoked_at is not None or _aware(inv.expires_at) <= _now():
         return None
