@@ -5,6 +5,7 @@ before an event leaves the server, so tokens, passwords and source code never re
 """
 import logging
 import os
+from typing import Optional
 
 log = logging.getLogger("aisafety")
 

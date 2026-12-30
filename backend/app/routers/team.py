@@ -4,7 +4,7 @@ Roles: owner (one per workspace, full control) > admin (manage members, GitHub, 
 (add repositories, run scans, read results). Invitation tokens are 256-bit, single-use, expire, and are
 stored only as SHA-256 digests; the link carries the token in the URL fragment.
 """
-import datetime as dt
+import datetime as dt, Optional
 import hashlib
 import secrets
 
@@ -37,7 +37,7 @@ def _ttl() -> dt.timedelta:
     return dt.timedelta(days=max(1, mail.env_int("INVITE_TTL_DAYS", 7)))
 
 
-def _org_plan(db: Session, org_id: str) -> str | None:
+def _org_plan(db: Session, org_id: str) -> Optional[str]:
     org = db.query(models.Organization).filter(models.Organization.id == org_id).first()
     return org.plan if org else None
 
@@ -142,7 +142,7 @@ def revoke_invitation(invitation_id: str, request: Request,
     return {"revoked": True}
 
 
-def _live_invitation(db: Session, raw: str) -> models.Invitation | None:
+def _live_invitation(db: Session, raw: str) -> models.Optional[Invitation]:
     inv = db.query(models.Invitation).filter(models.Invitation.token_hash == _digest(raw)).first()
     if inv is None or inv.accepted_at is not None or inv.revoked_at is not None or _aware(inv.expires_at) <= _now():
         return None

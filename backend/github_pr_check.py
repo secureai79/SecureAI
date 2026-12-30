@@ -35,6 +35,7 @@ Example GitHub Actions workflow (.github/workflows/ai-safety-check.yml):
               PR_NUMBER: ${{ github.event.pull_request.number }}
 """
 import argparse
+from typing import Optional
 import base64
 import os
 import sys
@@ -48,20 +49,20 @@ API_BASE = "https://api.github.com"
 SEV_ICON = {"CRITICAL": "🔴", "HIGH": "🟠", "MEDIUM": "🟡", "LOW": "🟢"}
 
 
-def gh_headers(token: str | None) -> dict:
+def gh_headers(token: Optional[str]) -> dict:
     h = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
     if token:
         h["Authorization"] = f"Bearer {token}"
     return h
 
 
-def get_pr(client: httpx.Client, repo: str, pr_number: int, token: str | None) -> dict:
+def get_pr(client: httpx.Client, repo: str, pr_number: int, token: Optional[str]) -> dict:
     r = client.get(f"{API_BASE}/repos/{repo}/pulls/{pr_number}", headers=gh_headers(token))
     r.raise_for_status()
     return r.json()
 
 
-def get_pr_files(client: httpx.Client, repo: str, pr_number: int, token: str | None) -> list[dict]:
+def get_pr_files(client: httpx.Client, repo: str, pr_number: int, token: Optional[str]) -> list[dict]:
     files = []
     page = 1
     while True:
@@ -78,7 +79,7 @@ def get_pr_files(client: httpx.Client, repo: str, pr_number: int, token: str | N
     return files
 
 
-def get_file_content(client: httpx.Client, repo: str, path: str, ref: str, token: str | None) -> str | None:
+def get_file_content(client: httpx.Client, repo: str, path: str, ref: str, token: Optional[str]) -> Optional[str]:
     r = client.get(
         f"{API_BASE}/repos/{repo}/contents/{path}",
         headers=gh_headers(token), params={"ref": ref},
@@ -92,7 +93,7 @@ def get_file_content(client: httpx.Client, repo: str, path: str, ref: str, token
     return None
 
 
-def scan_files(client: httpx.Client, repo: str, paths: list[str], ref: str, token: str | None) -> list[dict]:
+def scan_files(client: httpx.Client, repo: str, paths: list[str], ref: str, token: Optional[str]) -> list[dict]:
     findings = []
     repo_has_ai = False
     file_results = []

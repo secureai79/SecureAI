@@ -1,8 +1,9 @@
+from __future__ import annotations
 """Command line: ``python -m aisafety scan [PATH] [options]``.
 
 Exit codes: 0 = policy passed, 1 = policy failed, 2 = usage/policy error, 3 = scan error.
 """
-from __future__ import annotations
+from typing import Optional
 
 import argparse
 import os

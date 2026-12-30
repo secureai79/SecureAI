@@ -9,7 +9,7 @@ Security properties
   key and carries purpose="mfa", so it can never be presented as an access token.
 * Recovery codes: 80 bits, shown once, stored only as SHA-256 digests, single use.
 """
-import base64
+import base64, Optional
 import datetime as dt
 import hashlib
 import hmac
@@ -46,7 +46,7 @@ def clean_code(code: str) -> str:
     return "".join(ch for ch in (code or "") if not ch.isspace() and ch != "-")
 
 
-def match_step(secret_b32: str, code: str, now: float | None = None) -> int | None:
+def match_step(secret_b32: str, code: str, now: Optional[float] = None) -> Optional[int]:
     """Return the time-step the code belongs to, or None. Does not check replay."""
     code = clean_code(code)
     if len(code) != DIGITS or not code.isdigit():
@@ -65,7 +65,7 @@ def otpauth_uri(email: str, secret_b32: str, issuer: str) -> str:
             f"&algorithm=SHA1&digits={DIGITS}&period={PERIOD}")
 
 
-def qr_data_uri(uri: str) -> str | None:
+def qr_data_uri(uri: str) -> Optional[str]:
     """QR code as an SVG data URI, or None if the QR library is unavailable.
 
     Setup still works without it: the page falls back to showing the secret key for manual entry.
@@ -116,7 +116,7 @@ def create_challenge(user) -> str:
     )
 
 
-def read_challenge(token: str) -> dict | None:
+def read_challenge(token: str) -> Optional[dict]:
     try:
         payload = jwt.decode(token, _challenge_key(), algorithms=[auth.ALGORITHM])
     except Exception:

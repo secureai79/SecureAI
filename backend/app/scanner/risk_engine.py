@@ -1,4 +1,5 @@
 import hashlib
+from typing import Optional
 import re
 
 from . import detectors, file_selector
@@ -287,7 +288,7 @@ def _recommendation_for(base: str, approval: bool, limit: bool) -> str:
     return base
 
 
-def _title_for(category: str, label: str, provider: str | None, ai_controlled: bool = True) -> str:
+def _title_for(category: str, label: str, provider: Optional[str], ai_controlled: bool = True) -> str:
     who = f"AI ({provider})" if provider else "AI-connected code"
     if not ai_controlled:
         who = f"Code near {provider} usage" if provider else "Code"

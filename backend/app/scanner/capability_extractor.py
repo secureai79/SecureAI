@@ -1,3 +1,4 @@
+from typing import Optional
 from dataclasses import dataclass, field
 
 
@@ -112,7 +113,7 @@ def analyze_file(file_path: str, text: str) -> FileAnalysis:
     )
 
 
-def infer_framework(text: str) -> str | None:
+def infer_framework(text: str) -> Optional[str]:
     lowered = text.lower()
     for fw in ("langchain", "crewai", "autogen", "llama_index", "mcp"):
         if fw in lowered:

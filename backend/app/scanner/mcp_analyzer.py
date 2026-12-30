@@ -420,7 +420,7 @@ def _local_destructive(fn, approval: bool) -> list:
     return found
 
 
-def _decorator_info(fn) -> tuple[str | None, ast.Call | None]:
+def _decorator_info(fn) -> tuple[Optional[str], ast.Optional[Call]]:
     for dec in fn.decorator_list:
         chain = _chain(dec.func if isinstance(dec, ast.Call) else dec)
         tail = chain.split(".")[-1]
@@ -429,7 +429,7 @@ def _decorator_info(fn) -> tuple[str | None, ast.Call | None]:
     return None, None
 
 
-def _annotations(dec: ast.Call | None) -> dict:
+def _annotations(dec: ast.Optional[Call]) -> dict:
     found: dict = {}
     if dec is None:
         return found
@@ -444,7 +444,7 @@ def _annotations(dec: ast.Call | None) -> dict:
     return found
 
 
-def _description_texts(fn, dec: ast.Call | None) -> list[tuple[str, int]]:
+def _description_texts(fn, dec: ast.Optional[Call]) -> list[tuple[str, int]]:
     texts = []
     doc = ast.get_docstring(fn, clean=False)
     if doc:
@@ -684,7 +684,7 @@ def analyze_js_server(path: str, text: str) -> list[dict]:
 MCP_CODE_HINTS = ("fastmcp", "mcp.server", "from mcp", "import mcp", "modelcontextprotocol", "McpServer", "FastMCP")
 
 
-def wants_file(path: str, text: str) -> str | None:
+def wants_file(path: str, text: str) -> Optional[str]:
     """Cheap pre-filter: which analysis (if any) applies to this file."""
     if len(text) > MAX_BYTES:
         return None

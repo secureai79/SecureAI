@@ -376,6 +376,37 @@ def nearby_has_limit_guard(text: str, line: int, window: int = 8) -> bool:
     return bool(LIMIT_HINTS.search(chunk))
 
 
+
+
+# Internal plumbing detection - reduces false positives for AI capability detection
+_PUSH_TARGET_RE = re.compile(r"(git|repo|remote|origin|branch|hub|registry|docker|image|commit|release)", re.IGNORECASE)
+_TRANSPORT_ROOT_RE = re.compile(r"(websocket|_ws\b|\bws\b|connection|socket|stream|super)", re.IGNORECASE)
+
+def _is_internal_plumbing(operation: str, chain: str) -> bool:
+    """Determine if an operation is internal data-structure/transport, not AI-controlled.
+
+    - buffer.push(x), super().push(), websocket.send(frame) are data-structure/transport calls,
+      not pushing code to a remote or messaging a person.
+    - Popen.terminate() on a child-process handle ends the program's own subprocess;
+      cloud terminate_instances / terminate(...) on other objects stays reported.
+    - own-method / graph-routing Send() / LLM chat.send are not messaging a person.
+    """
+    root = chain.rsplit(".", 1)[0] if "." in chain else ""
+
+    if operation == "terminate":
+        return bool(re.search(r"(?i)(?:^|[._])(?:proc|process|_process|popen|child|subprocess|worker)$", root))
+
+    if operation == "send" and (root in ("self", "cls") or chain == "Send" or root.endswith(".chat")):
+        return True  # own-method / graph-routing Send() / LLM chat.send are not messaging a person
+
+    if operation == "push":
+        return not _PUSH_TARGET_RE.search(root)
+
+    if operation == "send":
+        return bool(_TRANSPORT_ROOT_RE.search(root)) or root.startswith("super")
+
+    return False
+
 def snippet_around(text: str, line: int, window: int = 8) -> str:
     lines = text.splitlines()
     lo = max(0, line - window)

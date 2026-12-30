@@ -1,16 +1,17 @@
+from typing import Optional
 from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
 class CapabilityIR:
     """Normalized AI capability consumed by shared risk logic."""
-    agent: str | None
-    ai_provider: str | None
+    agent: Optional[str]
+    ai_provider: Optional[str]
     source: dict
-    ai_controlled: bool | None
+    ai_controlled: Optional[bool]
     operation: str
-    target: str | None
+    target: Optional[str]
     data_flow: list[str] = field(default_factory=list)
-    confidence: float | None = None
-    category: str | None = None
-    language: str | None = None
+    confidence: Optional[float] = None
+    category: Optional[str] = None
+    language: Optional[str] = None

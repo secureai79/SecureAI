@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import datetime as dt
+import datetime as dt, Optional
 from io import BytesIO
 from html import escape
 from collections import Counter
@@ -50,7 +50,7 @@ def _risk_label_for_score(label: str) -> str:
     return str(label or "UNKNOWN").replace(" RISK RISK", " RISK").strip()
 
 
-def _triage_line(f) -> str | None:
+def _triage_line(f) -> Optional[str]:
     """One advisory line for the optional LLM triage; None when the model did not assess this finding."""
     if getattr(f, "llm_status", None) != "completed":
         return None

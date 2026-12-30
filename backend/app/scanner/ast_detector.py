@@ -33,6 +33,7 @@ local function calls):
 from __future__ import annotations
 
 import ast
+from typing import Optional
 import copy
 from platform import node
 import re
@@ -147,7 +148,7 @@ def _names_in(node: ast.AST) -> set[str]:
     return {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
 
 
-def _sql_string_literal(node: ast.AST) -> str | None:
+def _sql_string_literal(node: ast.AST) -> Optional[str]:
     """Extract a literal or f-string's static text pieces for SQL keyword matching."""
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
         return node.value
@@ -165,7 +166,7 @@ DEPLOYMENT_TOOL_KEYWORDS = re.compile(
 )
 
 
-def _subprocess_command_text(call_node: ast.Call) -> str | None:
+def _subprocess_command_text(call_node: ast.Call) -> Optional[str]:
     """Best-effort: flatten a subprocess.run(["docker", "deploy", ...]) or
     subprocess.run("docker deploy ...") first argument into a plain string
     for keyword matching, so a generic shell-execute call can be recognized
@@ -385,7 +386,7 @@ class _FunctionTaintVisitor(ast.NodeVisitor):
         self.generic_visit(node)
 
 
-def _find_call_ancestor_blocks(stmts: list, target_call: ast.Call, path: list | None = None) -> list | None:
+def _find_call_ancestor_blocks(stmts: list, target_call: ast.Call, path: Optional[list] = None) -> Optional[list]:
     """Returns the ancestor chain of (block, index_in_block) pairs, from
     outermost to innermost, for the statement block(s) that structurally
     contain `target_call` — used so guard detection only looks at ifs that

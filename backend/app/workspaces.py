@@ -4,6 +4,7 @@ A user can belong to several workspaces. ``User.organization_id`` and ``User.rol
 (every request is scoped to it, and every existing permission check reads ``user.role``); ``Membership``
 rows list all of them. Switching copies the chosen membership into the user row.
 """
+from typing import Optional
 from sqlalchemy.orm import Session
 
 from . import models
@@ -26,7 +27,7 @@ def memberships_of(db: Session, user: models.User) -> list[models.Membership]:
         .order_by(models.Membership.created_at.asc()).all()
 
 
-def membership_in(db: Session, user_id: str, org_id: str) -> models.Membership | None:
+def membership_in(db: Session, user_id: str, org_id: str) -> models.Optional[Membership]:
     return db.query(models.Membership).filter(
         models.Membership.user_id == user_id, models.Membership.organization_id == org_id).first()
 

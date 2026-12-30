@@ -1,5 +1,6 @@
 """Optional Sentry integration: off by default, and nothing sensitive can leave the server."""
 import os
+from typing import Optional
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))

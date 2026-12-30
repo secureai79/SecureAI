@@ -6,13 +6,14 @@ of "uncommon package" that can go missing in a constrained CI/install
 environment — see the README section on dependency hardening.
 """
 import httpx
+from typing import Optional
 
 
 class MockRouter:
     def __init__(self):
-        self._routes: list[tuple[str, str, dict | None, httpx.Response]] = []
+        self._routes: list[tuple[str, str, Optional[dict], httpx.Response]] = []
 
-    def add(self, method: str, url: str, response: httpx.Response, params: dict | None = None) -> None:
+    def add(self, method: str, url: str, response: httpx.Response, params: Optional[dict] = None) -> None:
         """`url` is matched against the request URL with query string
         stripped (exact path match). If `params` is given, the request's
         query params must also match those key/value pairs — needed to

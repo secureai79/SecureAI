@@ -28,6 +28,7 @@ and to be conservative about severity, not to prove exploitability.
 from __future__ import annotations
 
 import ast
+from typing import Optional
 import re
 from dataclasses import dataclass, field, replace
 
@@ -244,7 +245,7 @@ class Sink:
 
 
 # ----------------------------------------------------------------- helpers
-def framework_label(tree: ast.AST) -> str | None:
+def framework_label(tree: ast.AST) -> Optional[str]:
     """Best label for the agent framework a file imports (so a bare ``Agent(...)`` is not
     reported as CrewAI when it is PydanticAI, the OpenAI Agents SDK, Google ADK or Agno)."""
     mods: set[str] = set()
@@ -284,7 +285,7 @@ def _chain(node: ast.AST) -> str:
     return ""
 
 
-def _names_and_strings(node: ast.AST | None) -> set[str]:
+def _names_and_strings(node: ast.Optional[AST]) -> set[str]:
     out: set[str] = set()
     if node is None:
         return out
@@ -340,7 +341,7 @@ class _FileAnalysis:
         self.all_values: dict[str, ast.AST] = {}
         self.ai_vars: dict[str, str] = {}
         self.http_vars: set[str] = set()
-        self.framework: str | None = framework_label(tree)
+        self.framework: Optional[str] = framework_label(tree)
         self.decorated_tools: set[str] = set()
         self.route_functions: set[str] = set()
         self.ai_functions: set[str] = set()
@@ -404,7 +405,7 @@ class _FileAnalysis:
             if any(isinstance(c, ast.Call) and self.is_ai_call(c) for c in ast.walk(fn)):
                 self.ai_functions.add(name)
 
-    def _register_var(self, name: str, value: ast.AST | None) -> None:
+    def _register_var(self, name: str, value: ast.Optional[AST]) -> None:
         if isinstance(value, ast.Await):
             value = value.value
         if not isinstance(value, ast.Call):
@@ -455,7 +456,7 @@ class _FileAnalysis:
                 return name
         return "an LLM"
 
-    def source_of_call(self, call: ast.Call) -> Taint | None:
+    def source_of_call(self, call: ast.Call) -> Optional[Taint]:
         chain = _chain(call.func)
         line = getattr(call, "lineno", 0)
         parts = chain.split(".")
@@ -483,7 +484,7 @@ class _FileAnalysis:
             return Taint("third_party_content", f"third-party content ({chain})", line, True, 0.65)
         return None
 
-    def source_of_attr(self, node: ast.AST) -> Taint | None:
+    def source_of_attr(self, node: ast.AST) -> Optional[Taint]:
         chain = _chain(node)
         line = getattr(node, "lineno", 0)
         if chain and HTTP_ATTR_RE.match(chain):
@@ -496,7 +497,7 @@ class _FileAnalysis:
         return None
 
     # -- tool resolution -----------------------------------------------
-    def _expand(self, node: ast.AST | None, depth: int = 0) -> set[str]:
+    def _expand(self, node: ast.Optional[AST], depth: int = 0) -> set[str]:
         names = _names_and_strings(node)
         if depth < 2:
             for n in list(names):
@@ -639,7 +640,7 @@ class _Flow(ast.NodeVisitor):
         self.current_targets: list[str] = []
 
     # -- expression taint ----------------------------------------------
-    def taint(self, node: ast.AST | None) -> list[Taint]:
+    def taint(self, node: ast.Optional[AST]) -> list[Taint]:
         if node is None or isinstance(node, ast.Constant):
             return []
         if isinstance(node, ast.Name):

@@ -1,4 +1,5 @@
 import datetime as dt
+from typing import Optional
 import functools
 import os
 import re
@@ -31,12 +32,12 @@ def _git_version() -> tuple[int, ...]:
     return tuple(int(x) for x in m.groups() if x is not None) if m else ()
 
 
-def _auth_scope(repo_url: str) -> str | None:
+def _auth_scope(repo_url: str) -> Optional[str]:
     """Return 'https://github.com/' when credentials may be attached, else None."""
     return "https://github.com/" if repo_url.lower().startswith("https://github.com/") else None
 
 
-def classify_clone_error(stderr: str | None, timed_out: bool = False) -> str:
+def classify_clone_error(stderr: Optional[str], timed_out: bool = False) -> str:
     """Map git's stderr to a fixed, customer-safe explanation (never echo raw stderr)."""
     if timed_out:
         return "git clone failed: the clone timed out (repository too large or GitHub too slow)."
@@ -86,7 +87,7 @@ def _dir_megabytes(path: str) -> float:
     return total / (1024 * 1024)
 
 
-def _clone_repo(repo_url: str, dest: str, token: str | None = None) -> None:
+def _clone_repo(repo_url: str, dest: str, token: Optional[str] = None) -> None:
     timeout = int(os.environ.get("GIT_CLONE_TIMEOUT_SECONDS", "600"))
     env = os.environ.copy()
     # Never inherit an interactive credential helper from the host/IDE (VS Code, Git
@@ -162,7 +163,7 @@ def _clone_repo(repo_url: str, dest: str, token: str | None = None) -> None:
             if key.startswith("GIT_CONFIG_VALUE_"):
                 env[key] = ""
 
-def _work_root() -> str | None:
+def _work_root() -> Optional[str]:
     """Directory for clones and worker output. In Docker this is a disk volume, not RAM-backed /tmp."""
     path = os.environ.get("SCAN_WORKDIR", "").strip()
     if path:
@@ -188,8 +189,8 @@ def _release_db(db) -> None:
             pass
 
 
-def _prepare_source(db: Session, repository: models.Repository, local_path: str | None,
-                    github_token: str | None = None) -> tuple[str, str | None]:
+def _prepare_source(db: Session, repository: models.Repository, local_path: Optional[str],
+                    github_token: Optional[str] = None) -> tuple[str, Optional[str]]:
     """Resolve the directory to analyse. Returns (root, temp_dir_to_delete_or_None).
 
     This is the only step that needs the network and the GitHub credential, and it always
@@ -222,7 +223,7 @@ def _prepare_source(db: Session, repository: models.Repository, local_path: str 
     return tmp_dir, tmp_dir
 
 
-def _coverage_json(stats: dict) -> str | None:
+def _coverage_json(stats: dict) -> Optional[str]:
     """JSON describing what a scan did NOT cover, or None when the whole repository was analysed."""
     import json
     total = int(stats.get("files_total") or 0)
@@ -358,7 +359,7 @@ def _persist_scan_result(db: Session, repository: models.Repository, scan: model
 
 
 
-def _execute_scan(db: Session, repository: models.Repository, scan: models.Scan, local_path: str | None = None, github_token: str | None = None) -> models.Scan:
+def _execute_scan(db: Session, repository: models.Repository, scan: models.Scan, local_path: Optional[str] = None, github_token: Optional[str] = None) -> models.Scan:
     """Run the full pipeline in-process (development, tests, demo repo).
 
     Production uses ``run_scan_isolated``: same stages, but analysis runs in a secret-free
@@ -396,8 +397,8 @@ def _execute_scan(db: Session, repository: models.Repository, scan: models.Scan,
             shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
-def run_scan(db: Session, repository: models.Repository, local_path: str | None = None,
-             scan: models.Scan | None = None) -> models.Scan:
+def run_scan(db: Session, repository: models.Repository, local_path: Optional[str] = None,
+             scan: Optional[models.Scan] = None) -> models.Scan:
     if scan is None:
         scan = models.Scan(repository_id=repository.id, status="processing")
         db.add(scan)
@@ -413,7 +414,7 @@ def _backend_dir() -> str:
     return os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
-def _sandbox_env(work_dir: str, plan: str | None = None) -> dict[str, str]:
+def _sandbox_env(work_dir: str, plan: Optional[str] = None) -> dict[str, str]:
     """Environment for the analysis worker: an allow-list with NO secrets.
 
     Deliberately absent: DATABASE_URL, JWT_SECRET, GitHub tokens/keys, every *_ENCRYPTION_KEY,
@@ -445,8 +446,8 @@ def _sandbox_env(work_dir: str, plan: str | None = None) -> dict[str, str]:
     return env
 
 
-def run_scan_isolated(db: Session, repository: models.Repository, local_path: str | None = None,
-                      scan: models.Scan | None = None) -> models.Scan:
+def run_scan_isolated(db: Session, repository: models.Repository, local_path: Optional[str] = None,
+                      scan: Optional[models.Scan] = None) -> models.Scan:
     """Scan with a trust boundary.
 
     1. Trusted parent: resolve/clone the repository (needs network + GitHub credential).
@@ -537,7 +538,7 @@ def recompute_score(db: Session, scan: models.Scan) -> dict:
     return result
 
 
-def get_previous_completed_scan(db: Session, repository_id: str, before_scan: models.Scan) -> models.Scan | None:
+def get_previous_completed_scan(db: Session, repository_id: str, before_scan: models.Scan) -> Optional[models.Scan]:
     return (
         db.query(models.Scan)
         .filter(

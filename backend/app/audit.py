@@ -1,5 +1,5 @@
 """Append-only security audit trail (who did what, when, from where)."""
-import json
+import json, Optional
 import logging
 
 from fastapi import Request
@@ -11,8 +11,8 @@ from .rate_limit import client_ip
 log = logging.getLogger("aisafety.audit")
 
 
-def record(db: Session, request: Request | None, action: str, *, user_id: str | None = None,
-           organization_id: str | None = None, **detail) -> None:
+def record(db: Session, request: Optional[Request], action: str, *, user_id: Optional[str] = None,
+           organization_id: Optional[str] = None, **detail) -> None:
     """Best-effort: auditing must never break the request it describes."""
     try:
         event = models.AuditEvent(

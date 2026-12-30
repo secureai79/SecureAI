@@ -9,6 +9,7 @@ prompts may include customer code or metadata.
 from __future__ import annotations
 
 import json
+from typing import Optional
 import os
 import time
 from typing import Any
@@ -22,7 +23,7 @@ class GroqError(Exception):
     """The Groq request failed. The message is safe to log and never contains prompt content."""
 
 
-def api_key() -> str | None:
+def api_key() -> Optional[str]:
     return os.environ.get("GROQ_API_KEY") or None
 
 
@@ -78,7 +79,7 @@ def message_text(resp: dict) -> str:
         return ""
 
 
-def tool_arguments(resp: dict, name: str) -> dict | None:
+def tool_arguments(resp: dict, name: str) -> Optional[dict]:
     """Arguments of the first call to tool ``name`` (None if the model did not call it properly)."""
     try:
         calls: list[Any] = resp["choices"][0]["message"].get("tool_calls") or []

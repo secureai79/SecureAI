@@ -1,3 +1,4 @@
+from typing import Optional
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 
@@ -11,7 +12,7 @@ class LanguageAnalysis:
     supported: bool
     file_path: str
     capabilities: list[CapabilityIR] = field(default_factory=list)
-    file_analysis: FileAnalysis | None = None
+    file_analysis: Optional[FileAnalysis] = None
 
 
 class LanguageAnalyzer(ABC):

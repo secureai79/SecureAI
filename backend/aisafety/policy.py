@@ -24,9 +24,10 @@ Example::
 
 Unknown keys are errors on purpose: a typo in a security policy must never silently do nothing.
 """
-from __future__ import annotations
+from typing import Optional
 
 import datetime as dt
+from datetime import date
 import fnmatch
 import json
 import os
@@ -67,8 +68,8 @@ class Suppression:
 
 @dataclass
 class Policy:
-    fail_on: str | None = "HIGH"
-    min_score: int | None = None
+    fail_on: Optional[str] = "HIGH"
+    min_score: Optional[int] = None
     max_findings: dict = field(default_factory=dict)
     new_only: bool = True
     include_unscored: bool = False
@@ -83,7 +84,7 @@ class Evaluated:
     finding: dict
     status: str            # blocking | warning | suppressed | ignored | existing
     reason: str = ""
-    rule_id: str | None = None
+    rule_id: Optional[str] = None
 
 
 @dataclass
@@ -91,7 +92,7 @@ class Decision:
     passed: bool
     evaluated: list
     reasons: list
-    score: int | None = None
+    score: Optional[int] = None
     notes: list = field(default_factory=list)
 
     def by_status(self, status: str) -> list:
@@ -228,7 +229,7 @@ def parse_policy(data, source: str = "policy") -> Policy:
     return p
 
 
-def find_policy_file(root: str) -> str | None:
+def find_policy_file(root: str) -> Optional[str]:
     for name in POLICY_FILES:
         path = os.path.join(root, name)
         if os.path.isfile(path):
@@ -236,7 +237,7 @@ def find_policy_file(root: str) -> str | None:
     return None
 
 
-def load_policy(path: str | None) -> Policy:
+def load_policy(path: Optional[str]) -> Policy:
     if path is None:
         return Policy()
     try:
@@ -288,8 +289,8 @@ def _matches(rule: Rule, f: dict) -> bool:
     return True
 
 
-def evaluate(policy: Policy, findings: list[dict], score: int | None = None,
-             base_fingerprints: set | None = None, today: dt.date | None = None) -> Decision:
+def evaluate(policy: Policy, findings: list[dict], score: Optional[int] = None,
+             base_fingerprints: Optional[set] = None, today: Optional[date] = None) -> Decision:
     """Apply the policy. ``base_fingerprints`` (PR mode) marks which findings already existed."""
     today = today or dt.date.today()
     notes: list[str] = []

@@ -5,7 +5,7 @@ repository-scoped, read-only access and avoids broad user OAuth permissions.
 The legacy OAuth-App flow remains available only when explicitly enabled for
 existing installations/migrations.
 """
-import base64
+import base64, Optional
 import datetime as dt
 import hashlib
 import os
@@ -72,7 +72,7 @@ def _save_state(
     db: Session,
     user: models.User,
     state: str,
-    github_account_login: str | None = None,
+    github_account_login: Optional[str] = None,
 ):
     now = dt.datetime.now(dt.UTC)
 
@@ -153,7 +153,7 @@ def _github_app_jwt() -> str:
 
 def _verify_github_installation(
     installation_id: int,
-    expected_login: str | None = None,
+    expected_login: Optional[str] = None,
 ) -> None:
     if installation_id <= 0:
         raise HTTPException(
@@ -219,7 +219,7 @@ def _verify_github_installation(
         )
 
 
-def _integration(db: Session, org_id: str) -> models.Integration | None:
+def _integration(db: Session, org_id: str) -> models.Optional[Integration]:
     return db.query(models.Integration).filter(
         models.Integration.organization_id == org_id,
         models.Integration.type == "github",
@@ -273,7 +273,7 @@ def github_callback(code: str, state: str, db: Session = Depends(get_db)):
 
 @router.get("/app/install")
 def github_app_install(
-    github_account_login: str | None = None,
+    github_account_login: Optional[str] = None,
     user: models.User = Depends(auth.require_verified_admin),
     db: Session = Depends(get_db),
 ):
@@ -318,7 +318,7 @@ def github_app_install(
 @router.get("/app/callback")
 def github_app_callback(
     installation_id: int,
-    state: str | None = None,
+    state: Optional[str] = None,
     db: Session = Depends(get_db),
 ):
     # Require a state created by our authenticated installation endpoint.

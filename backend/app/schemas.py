@@ -1,4 +1,4 @@
-import datetime as dt
+import datetime as dt, Optional
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
@@ -95,7 +95,7 @@ class ChangePasswordRequest(BaseModel):
 
 class RepositoryCreate(BaseModel):
     repo_url: str
-    repo_name: str | None = None
+    repo_name: Optional[str] = None
     provider: str = "github"
 
 
@@ -104,7 +104,7 @@ class RepositoryOut(BaseModel):
     repo_name: str
     repo_url: str
     provider: str
-    last_scanned_at: dt.datetime | None = None
+    last_scanned_at: dt.Optional[datetime] = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -114,10 +114,10 @@ class ScanOut(BaseModel):
     repository_id: str
     status: str
     started_at: dt.datetime
-    finished_at: dt.datetime | None = None
-    score: int | None = None
-    error: str | None = None
-    coverage: dict | None = None
+    finished_at: dt.Optional[datetime] = None
+    score: Optional[int] = None
+    error: Optional[str] = None
+    coverage: Optional[dict] = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -141,29 +141,29 @@ class FindingOut(BaseModel):
     category: str
     finding_domain: str
     title: str
-    description: str | None = None
-    evidence: list | None = None
-    recommendation: str | None = None
-    file_path: str | None = None
-    line_number: int | None = None
-    confidence: float | None = None
-    ai_provider: str | None = None
-    capability: str | None = None
-    ai_controlled: bool | None = None
-    control_confidence: float | None = None
-    consequence: str | None = None
-    impact_level: str | None = None
-    control_status: str | None = None
-    capability_chain: list | None = None
-    llm_status: str | None = None
-    llm_confidence: float | None = None
-    llm_ai_connected: bool | None = None
-    llm_human_approval_detected: bool | None = None
-    llm_limit_detected: bool | None = None
-    llm_suggested_false_positive: bool | None = None
+    description: Optional[str] = None
+    evidence: Optional[list] = None
+    recommendation: Optional[str] = None
+    file_path: Optional[str] = None
+    line_number: Optional[int] = None
+    confidence: Optional[float] = None
+    ai_provider: Optional[str] = None
+    capability: Optional[str] = None
+    ai_controlled: Optional[bool] = None
+    control_confidence: Optional[float] = None
+    consequence: Optional[str] = None
+    impact_level: Optional[str] = None
+    control_status: Optional[str] = None
+    capability_chain: Optional[list] = None
+    llm_status: Optional[str] = None
+    llm_confidence: Optional[float] = None
+    llm_ai_connected: Optional[bool] = None
+    llm_human_approval_detected: Optional[bool] = None
+    llm_limit_detected: Optional[bool] = None
+    llm_suggested_false_positive: Optional[bool] = None
     scored: bool = True
-    potential_points: int | None = None
-    snippet: str | None = None
+    potential_points: Optional[int] = None
+    snippet: Optional[str] = None
     status: str
 
     model_config = ConfigDict(from_attributes=True)

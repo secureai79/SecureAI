@@ -7,7 +7,7 @@ one-line change (``organization.plan = "team"``); nothing else in the scanner ne
 
 All base values come from environment variables so an operator can tune them for the host's RAM/CPU.
 """
-import os
+import os, Optional
 
 # Multipliers applied to the base limits. Add a plan here and set organization.plan to use it.
 PLAN_MULTIPLIERS = {"pilot": 1, "team": 2, "business": 5}
@@ -20,11 +20,11 @@ def _int(name: str, default: int) -> int:
         return default
 
 
-def multiplier(plan: str | None) -> int:
+def multiplier(plan: Optional[str]) -> int:
     return PLAN_MULTIPLIERS.get((plan or "pilot").lower(), 1)
 
 
-def for_plan(plan: str | None) -> dict:
+def for_plan(plan: Optional[str]) -> dict:
     """Effective limits for a plan, as plain ints."""
     m = multiplier(plan)
     return {
@@ -40,7 +40,7 @@ def for_plan(plan: str | None) -> dict:
     }
 
 
-def worker_env(plan: str | None) -> dict[str, str]:
+def worker_env(plan: Optional[str]) -> dict[str, str]:
     """Environment variables handed to the sandboxed analysis worker for this plan."""
     lim = for_plan(plan)
     return {

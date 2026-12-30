@@ -1,5 +1,6 @@
 """Customer-data minimisation and secret redaction helpers."""
 import json
+from typing import Optional
 import os
 import re
 from typing import Any
@@ -38,7 +39,7 @@ def retention_days() -> int:
     return value
 
 
-def redact_text(value: str | None) -> str | None:
+def redact_text(value: Optional[str]) -> Optional[str]:
     if value is None:
         return None
     out = value
@@ -101,7 +102,7 @@ def prepare_finding_for_storage(finding: dict) -> dict:
     return out
 
 
-def sanitize_error(message: str | None) -> str:
+def sanitize_error(message: Optional[str]) -> str:
     if not message:
         return "Scan failed. Check the repository URL and scan limits, then try again."
     clean = redact_text(message) or "Scan failed."

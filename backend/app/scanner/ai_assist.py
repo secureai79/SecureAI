@@ -20,7 +20,7 @@ Design rules (they mirror llm_analyzer.py):
 """
 from __future__ import annotations
 
-import ast
+import ast, Optional
 import collections
 import datetime as dt
 import difflib
@@ -82,7 +82,7 @@ def _daily_limit() -> int:
         return 200
 
 
-def _spend_budget(org_id: str | None) -> None:
+def _spend_budget(org_id: Optional[str]) -> None:
     """Cap model calls per organisation per UTC day (per process; use a shared store if you
     run several API instances)."""
     key = (org_id or "anonymous", dt.datetime.now(dt.UTC).strftime("%Y-%m-%d"))
@@ -100,7 +100,7 @@ def reset_budget() -> None:
 
 
 def _call_tool(*, model: str, system: str, user: str, tool_name: str, description: str,
-               schema: dict, max_tokens: int, org_id: str | None) -> dict:
+               schema: dict, max_tokens: int, org_id: Optional[str]) -> dict:
     """Call the model with a forced tool so the answer is schema-shaped JSON, not prose."""
     if not ai_assist_enabled():
         raise AIAssistUnavailable(
@@ -159,7 +159,7 @@ _CACHE_MAX = 500
 _CACHE_TTL = 24 * 3600
 
 
-def _cache_get(key: str) -> dict | None:
+def _cache_get(key: str) -> Optional[dict]:
     with _CACHE_LOCK:
         hit = _CACHE.get(key)
         if hit and time.monotonic() - hit[0] < _CACHE_TTL:
@@ -194,7 +194,7 @@ def _finding_view(f: Any) -> dict:
     }
 
 
-def explain_finding(finding: Any, org_id: str | None = None) -> dict:
+def explain_finding(finding: Any, org_id: Optional[str] = None) -> dict:
     """Plain-English explanation of one finding. Sends redacted metadata only, no source."""
     fid = finding.get("id") if isinstance(finding, dict) else getattr(finding, "id", None)
     if fid:
@@ -245,7 +245,7 @@ _SUMMARY_SCHEMA = {
 }
 
 
-def summarize_scan(scan_id: str, score: Any, findings: list[Any], org_id: str | None = None) -> dict:
+def summarize_scan(scan_id: str, score: Any, findings: list[Any], org_id: Optional[str] = None) -> dict:
     cached = _cache_get(f"summary:{scan_id}")
     if cached:
         return cached
@@ -457,7 +457,7 @@ def _read_python_source(root_dir: str, file_path: str) -> tuple[Path, str]:
     return target, text
 
 
-def propose_fix(finding: Any, root_dir: str, org_id: str | None = None) -> dict:
+def propose_fix(finding: Any, root_dir: str, org_id: Optional[str] = None) -> dict:
     """Ask the model for a patch for one finding and return a validated, previewable proposal.
 
     Does not modify anything on disk.

@@ -1,4 +1,5 @@
 import os
+from typing import Optional
 import re
 
 INCLUDE_EXTENSIONS = {
@@ -79,7 +80,7 @@ def select_files(root: str) -> list[str]:
     return select_files_ex(root)[0]
 
 
-def select_files_ex(root: str, file_limit: int | None = None) -> tuple[list[str], list[str]]:
+def select_files_ex(root: str, file_limit: Optional[int] = None) -> tuple[list[str], list[str]]:
     """Like select_files, but also returns the files skipped for being larger than the per-file limit.
 
     Returns (selected, skipped_large). Nothing is dropped silently: callers report skipped files.

@@ -14,7 +14,7 @@ restart ``recover_orphans`` closes anything that was queued/running instead of l
 stuck. For several API instances, move this to a shared broker (Redis/SQS) - the job
 function and the status model stay the same.
 """
-import datetime as dt
+import datetime as dt, Optional
 import logging
 import os
 import threading
@@ -88,7 +88,7 @@ def run_scan_job(scan_id: str) -> None:
 class ScanQueue:
     def __init__(self) -> None:
         self._lock = threading.Lock()
-        self._executor: ThreadPoolExecutor | None = None
+        self._executor: Optional[ThreadPoolExecutor] = None
         self._pending = 0
 
     @property

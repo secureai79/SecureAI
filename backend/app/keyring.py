@@ -4,12 +4,12 @@ Set the env var to one key, or a comma-separated list: the FIRST key encrypts,
 every key can decrypt. Rotate by prepending a new key, then (after re-encrypting
 or letting old data expire) removing the old one.
 """
-import os
+import os, Optional
 
 from cryptography.fernet import Fernet, MultiFernet
 
 
-def parse_keys(raw: str | None) -> list[str]:
+def parse_keys(raw: Optional[str]) -> list[str]:
     return [k.strip() for k in (raw or "").split(",") if k.strip()]
 
 

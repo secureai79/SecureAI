@@ -1,5 +1,6 @@
-"""GitHub Actions integration using only the standard library."""
 from __future__ import annotations
+
+"""GitHub Actions integration using only the standard library."""
 
 import json
 import os
@@ -49,7 +50,7 @@ def write_step_summary(markdown: str) -> bool:
     return True
 
 
-def pr_number_from_event() -> int | None:
+def pr_number_from_event() -> Optional[int]:
     path = os.environ.get("GITHUB_EVENT_PATH")
     if not path or not os.path.isfile(path):
         return None
@@ -62,7 +63,7 @@ def pr_number_from_event() -> int | None:
         return None
 
 
-def _request(method: str, url: str, token: str, body: dict | None = None):
+def _request(method: str, url: str, token: str, body: Optional[dict] = None):
     if urllib.parse.urlparse(url).scheme not in {"http", "https"}:
         raise ValueError("unsupported URL scheme")
     data = json.dumps(body).encode() if body is not None else None
@@ -74,7 +75,7 @@ def _request(method: str, url: str, token: str, body: dict | None = None):
         return json.loads(raw) if raw else None
 
 
-def post_or_update_comment(repo: str, pr: int, body: str, token: str, api_base: str | None = None) -> str:
+def post_or_update_comment(repo: str, pr: int, body: str, token: str, api_base: Optional[str] = None) -> str:
     """Create the PR comment, or update our previous one ("sticky" comment).
 
     Returns 'created', 'updated' or 'skipped: <reason>'. Never raises for permission problems:

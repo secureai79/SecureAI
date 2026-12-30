@@ -7,6 +7,7 @@ judgment must not silently remove a deterministic finding.
 """
 
 import json
+from typing import Optional
 import math
 import os
 
@@ -51,7 +52,7 @@ def _client():
     return groq_client
 
 
-def _parse_assessment(text: str) -> dict | None:
+def _parse_assessment(text: str) -> Optional[dict]:
     """Strictly validate the model's JSON. Returns None if anything is off.
 
     Booleans must be real JSON booleans (bool("false") is True in Python, so loose

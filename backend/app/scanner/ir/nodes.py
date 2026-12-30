@@ -1,3 +1,4 @@
+from typing import Optional
 from dataclasses import dataclass, field
 
 
@@ -7,7 +8,7 @@ class CodeNode:
     id: str
     type: str
     file: str
-    line: int | None = None
-    symbol: str | None = None
-    language: str | None = None
+    line: Optional[int] = None
+    symbol: Optional[str] = None
+    language: Optional[str] = None
     metadata: dict = field(default_factory=dict)

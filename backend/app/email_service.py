@@ -16,7 +16,7 @@ Design notes
 """
 from __future__ import annotations
 
-import html
+import html, Optional
 import logging
 import os
 import smtplib
@@ -89,7 +89,7 @@ def _clean_header(value: str, what: str) -> str:
     return value.strip()
 
 
-def _build(to: str, subject: str, text: str, html_body: str, reply_to: str | None = None) -> EmailMessage:
+def _build(to: str, subject: str, text: str, html_body: str, reply_to: Optional[str] = None) -> EmailMessage:
     to = _clean_header(to, "recipient")
     subject = _clean_header(subject, "subject")
     from_raw = _clean_header(os.environ.get("EMAIL_FROM", ""), "sender")
@@ -140,7 +140,7 @@ def _deliver_smtp(msg: EmailMessage) -> None:
             pass
 
 
-def _send_now(to: str, subject: str, text: str, html_body: str, reply_to: str | None = None) -> bool:
+def _send_now(to: str, subject: str, text: str, html_body: str, reply_to: Optional[str] = None) -> bool:
     b = backend()
     try:
         if b == "memory":
@@ -163,7 +163,7 @@ def _send_now(to: str, subject: str, text: str, html_body: str, reply_to: str | 
         return False
 
 
-def send(to: str, subject: str, text: str, html_body: str, reply_to: str | None = None) -> bool:
+def send(to: str, subject: str, text: str, html_body: str, reply_to: Optional[str] = None) -> bool:
     """Queue a message. Returns True if it was accepted for delivery (not that it arrived)."""
     if not is_configured():
         log.warning("e-mail skipped: EMAIL_BACKEND=%s is not usable", backend())
@@ -175,7 +175,7 @@ def send(to: str, subject: str, text: str, html_body: str, reply_to: str | None 
 
 
 # ------------------------------------------------------------------ templates
-def _wrap(title: str, intro: str, button: str | None, url: str | None, footer: str) -> tuple[str, str]:
+def _wrap(title: str, intro: str, button: Optional[str], url: Optional[str], footer: str) -> tuple[str, str]:
     name = html.escape(app_name())
     btn = ""
     if button and url:
