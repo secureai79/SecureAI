@@ -27,7 +27,7 @@ def memberships_of(db: Session, user: models.User) -> list[models.Membership]:
         .order_by(models.Membership.created_at.asc()).all()
 
 
-def membership_in(db: Session, user_id: str, org_id: str) -> models.Optional[Membership]:
+def membership_in(db: Session, user_id: str, org_id: str) -> Optional[models.Membership]:
     return db.query(models.Membership).filter(
         models.Membership.user_id == user_id, models.Membership.organization_id == org_id).first()
 
