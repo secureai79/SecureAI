@@ -220,7 +220,7 @@ def _verify_github_installation(
         )
 
 
-def _integration(db: Session, org_id: str) -> models.Optional[Integration]:
+def _integration(db: Session, org_id: str) -> Optional[models.Integration]:
     return db.query(models.Integration).filter(
         models.Integration.organization_id == org_id,
         models.Integration.type == "github",
