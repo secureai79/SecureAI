@@ -11,20 +11,20 @@ var d=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matc
 h.dataset.saCompact=localStorage.getItem('secureai-compact-layout')==='true'?'true':'false'}catch(e){document.documentElement.dataset.saTheme='light'}})();</script>
 <style id="secureai-reference-ui">
 :root,html[data-sa-theme="dark"]{color-scheme:dark;
---bg:#070c16;--top:#0a111e;--rail:#0a111e;--panel:#0f1828;--panel2:#131f33;--input:#0a1321;--line:#1f2c42;--line2:#2a3a55;
---text:#e8effb;--muted:#8799b4;--muted2:#6b7d99;--purple:#a99aff;--accent:#7969e9;--accent2:#8a6bff;
---navact:linear-gradient(90deg,#241d57,#171a3d);--navborder:#4a3fa0;--btnsoft:#27265c;--btnsoft-t:#b9b2ff;
---ok-bg:#1f6b4a;--ok-t:#b8f3d4;--warn-bg:#7a6420;--warn-t:#f7e090;--bad-bg:#7d2634;--bad-t:#ffb9c1;
+--bg:#041318;--top:#071b22;--rail:#071b22;--panel:#0b232c;--panel2:#102e39;--input:#071a21;--line:#173a45;--line2:#23505f;
+--text:#e7f6f8;--muted:#8dafb8;--muted2:#6d929c;--purple:#5eead4;--accent:#14b8a6;--accent2:#2dd4bf;
+--navact:linear-gradient(90deg,#0f3a3d,#0b2a33);--navborder:#1f7a78;--btnsoft:#103c44;--btnsoft-t:#7fe8df;
+--ok-bg:#17624f;--ok-t:#b6f5dd;--warn-bg:#6f5a19;--warn-t:#f8e08e;--bad-bg:#7a2733;--bad-t:#ffbcc4;
 --critical:#f5484b;--high:#f9973a;--medium:#f2c94c;--low:#34d399;--green:#3ddc97;--red:#ff5b6b;
---glow:radial-gradient(900px 420px at 80% -8%,rgba(80,70,200,.14),transparent 60%),radial-gradient(700px 400px at 0% 0%,rgba(40,90,190,.10),transparent 60%);
---shadow:0 10px 30px rgba(0,0,0,.25);--code:#0a1020;--tag:#18243a}
+--glow:radial-gradient(900px 420px at 80% -8%,rgba(20,184,166,.15),transparent 60%),radial-gradient(700px 400px at 0% 0%,rgba(14,116,144,.12),transparent 60%);
+--shadow:0 10px 30px rgba(0,0,0,.25);--code:#06151c;--tag:#12303b}
 html[data-sa-theme="light"]{color-scheme:light;
---bg:#f4f6fb;--top:#ffffff;--rail:#ffffff;--panel:#ffffff;--panel2:#f3f5fb;--input:#ffffff;--line:#e0e5ef;--line2:#cfd6e4;
---text:#1b2538;--muted:#64748b;--muted2:#8391a7;--purple:#6554d9;--accent:#6f5de8;--accent2:#7c63f0;
---navact:linear-gradient(90deg,#ebe8ff,#f3f1ff);--navborder:#b9aef5;--btnsoft:#ebe8ff;--btnsoft-t:#5a47cf;
---ok-bg:#d9f3e6;--ok-t:#10694a;--warn-bg:#fcefc2;--warn-t:#82600a;--bad-bg:#fde1e4;--bad-t:#a3202f;
---critical:#d93036;--high:#e07a14;--medium:#b88a00;--low:#12a36d;--green:#12a36d;--red:#d93036;
---glow:none;--shadow:0 6px 20px rgba(30,45,80,.06);--code:#f3f5fa;--tag:#eef1f8}
+--bg:#eef6f6;--top:#ffffff;--rail:#ffffff;--panel:#ffffff;--panel2:#f0f7f7;--input:#ffffff;--line:#d4e5e8;--line2:#b9d4da;
+--text:#0f242b;--muted:#4f6d77;--muted2:#78949d;--purple:#0f766e;--accent:#0d9488;--accent2:#0e7490;
+--navact:linear-gradient(90deg,#d5f3ef,#e6faf7);--navborder:#86cfc8;--btnsoft:#d5f3ef;--btnsoft-t:#0f6b63;
+--ok-bg:#d6f3e6;--ok-t:#0d684b;--warn-bg:#fbeec1;--warn-t:#7d5f0a;--bad-bg:#fde0e4;--bad-t:#9c1f2d;
+--critical:#d93036;--high:#d97706;--medium:#a57c00;--low:#0f9d6e;--green:#0f9d6e;--red:#d93036;
+--glow:radial-gradient(900px 420px at 80% -8%,rgba(20,184,166,.09),transparent 60%),radial-gradient(700px 400px at 0% 0%,rgba(14,116,144,.07),transparent 60%);--shadow:0 6px 20px rgba(15,60,70,.08);--code:#eff7f8;--tag:#e8f3f4}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);background-image:var(--glow);background-attachment:fixed;color:var(--text);
@@ -35,12 +35,12 @@ a{color:var(--purple);text-decoration:none}
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
 /* hide legacy chrome (kept in DOM) */
-.site-nav,.marketing-site,.site-footer,.legacy-login-hero,.legacy-trust-panel,#authCard,.secureai-app-nav,.secureai-side-rail,.secureai-history-rail,#repoCard>.section-heading{display:none!important}
+.site-nav,.marketing-site,.site-footer,#authCard,.secureai-app-nav,.secureai-side-rail,.secureai-history-rail,#repoCard>.section-heading{display:none!important}
 .site-nav+.marketing-site{display:none!important}
 /* ---------- shell ---------- */
 .sa-top{position:fixed;z-index:60;inset:0 0 auto 0;height:68px;display:flex;align-items:center;gap:14px;padding:0 24px 0 14px;background:var(--top);border-bottom:1px solid var(--line)}
 .sa-brand{display:flex;align-items:center;gap:11px;color:var(--text);min-width:172px}
-.sa-mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#ffffff;font-weight:800;font-size:18px;background:#11151c;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.sa-mark{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#ffffff;font-weight:800;font-size:18px;background:#0b3a3f;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .sa-brand-text{display:flex;flex-direction:column;line-height:1.1}
 .sa-brand-text b{font-size:19px;letter-spacing:-.04em;font-weight:800}
 .sa-brand-text small{font-size:7.5px;letter-spacing:.14em;color:var(--muted);font-weight:700;margin-top:3px}
@@ -56,7 +56,7 @@ button,input,select{font:inherit;color:inherit}
 .sa-icon-btn{position:relative;width:40px;height:40px;border:0;background:transparent;color:var(--text);border-radius:10px;cursor:pointer;display:grid;place-items:center}
 .sa-icon-btn svg{width:20px;height:20px}
 .sa-icon-btn .sa-dot{position:absolute;top:7px;right:9px;width:8px;height:8px;border-radius:50%;background:#ff4d5e;border:2px solid var(--top)}
-.sa-avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;background:linear-gradient(145deg,#9a7bff,#6a4df0);overflow:hidden;background-size:cover;background-position:center}
+.sa-avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;background:linear-gradient(145deg,#2dd4bf,#0e7490);overflow:hidden;background-size:cover;background-position:center}
 .sa-pop{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;padding:8px;background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow);display:none;z-index:80}
 .sa-pop.open{display:block}
 .sa-pop a,.sa-pop div{display:block;padding:9px 10px;border-radius:8px;font-size:12px;color:var(--text)}
@@ -68,7 +68,7 @@ button,input,select{font:inherit;color:inherit}
 .sa-nav a,.sa-side-bottom button{display:flex;align-items:center;gap:13px;height:46px;padding:0 15px;border:1px solid transparent;border-radius:11px;color:var(--text);font-size:13px;font-weight:500;background:transparent;cursor:pointer;width:100%;text-align:left}
 .sa-nav a svg,.sa-side-bottom svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .sa-nav a:hover,.sa-side-bottom button:hover{background:var(--panel2)}
-.sa-nav a.active{background:var(--navact);border-color:var(--navborder);color:var(--text);box-shadow:0 0 0 1px rgba(122,105,233,.12),0 8px 22px rgba(80,60,200,.18)}
+.sa-nav a.active{background:var(--navact);border-color:var(--navborder);color:var(--text);box-shadow:0 0 0 1px rgba(20,184,166,.15),0 8px 22px rgba(13,148,136,.22)}
 .sa-nav a.active svg{color:var(--purple)}
 .sa-side-bottom{margin-top:auto;display:flex;flex-direction:column;gap:6px}
 /* ---------- page ---------- */
@@ -79,19 +79,19 @@ button,input,select{font:inherit;color:inherit}
 .sa-pagehead p{color:var(--muted);font-size:13px}
 .sa-date{text-align:right;font-size:12px;color:var(--text);padding-top:4px}
 .sa-date span{display:block;color:var(--muted);font-size:11px;margin-top:6px}
-.sa-btn,button.sa-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 20px;border:0;border-radius:10px;color:#fff;font-weight:700;font-size:13px;cursor:pointer;background:linear-gradient(135deg,#8b6cff,#6f4ff0);box-shadow:0 8px 20px rgba(111,79,240,.28);text-decoration:none}
+.sa-btn,button.sa-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 20px;border:0;border-radius:10px;color:#fff;font-weight:700;font-size:13px;cursor:pointer;background:#1f5aa6;box-shadow:0 8px 20px rgba(13,148,136,.30);text-decoration:none}
 .sa-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .sa-btn:hover{filter:brightness(1.08)}
 /* generic */
 .card{margin:0 0 18px;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);color:var(--text)}
 .card-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:6px}
-button{padding:0 16px;min-height:40px;border:0;border-radius:10px;cursor:pointer;color:#fff;font-weight:650;font-size:13px;background:linear-gradient(135deg,#8b6cff,#6f4ff0)}
+button{padding:0 16px;min-height:40px;border:0;border-radius:10px;cursor:pointer;color:#fff;font-weight:650;font-size:13px;background:linear-gradient(135deg,#14b8a6,#0e7490)}
 button:hover{filter:brightness(1.08)}
 button.secondary{background:var(--btnsoft);color:var(--btnsoft-t);border:1px solid var(--line2)}
 button:disabled{opacity:.45;cursor:not-allowed}
 button.block{width:100%}
 input,select{width:100%;min-height:42px;padding:0 13px;background:var(--input);color:var(--text);border:1px solid var(--line2);border-radius:10px;outline:0}
-input:focus,select:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(122,105,233,.18)}
+input:focus,select:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(20,184,166,.22)}
 input::placeholder{color:var(--muted2)}
 select{width:auto}
 .row{display:flex;gap:10px}.row>*{flex:1}
@@ -106,12 +106,12 @@ select{width:auto}
 /* ---------- stats ---------- */
 .sa-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
 .sa-stat{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:10px;align-items:center;padding:16px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow)}
-.sa-stat-ic{grid-row:1/3;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#241f55;color:#b3a6ff;border:1px solid rgba(122,105,233,.3)}
+.sa-stat-ic{grid-row:1/3;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#0d3438;color:#7fe8df;border:1px solid rgba(20,184,166,.32)}
 .sa-stat-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.sa-stat.green .sa-stat-ic{background:#10382f;color:#46e2a0;border-color:rgba(61,220,151,.3)}
+.sa-stat.green .sa-stat-ic{background:#0f3e33;color:#46e2a0;border-color:rgba(61,220,151,.3)}
 .sa-stat.red .sa-stat-ic{background:#3c1822;color:#ff6f7e;border-color:rgba(255,91,107,.3)}
-.sa-stat.blue .sa-stat-ic{background:#1f2455;color:#9ea6ff}
-html[data-sa-theme="light"] .sa-stat-ic{background:#ece9ff}
+.sa-stat.blue .sa-stat-ic{background:#0d2f3d;color:#7fe0f0}
+html[data-sa-theme="light"] .sa-stat-ic{background:#d9f3f0}
 html[data-sa-theme="light"] .sa-stat.green .sa-stat-ic{background:#dff5ea}
 html[data-sa-theme="light"] .sa-stat.red .sa-stat-ic{background:#fde4e7}
 .sa-stat-l{font-size:11px;color:var(--muted);font-weight:600;align-self:end}
@@ -128,13 +128,13 @@ html[data-sa-theme="light"] .sa-stat.red .sa-stat-ic{background:#fde4e7}
 .sa-sub{color:var(--muted);font-size:12.5px;margin-bottom:20px}
 .sa-tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:18px}
 .sa-tabs button{min-height:40px;padding:0 20px;border-radius:9px 9px 0 0;background:transparent;color:var(--muted);font-weight:600;border:0;border-bottom:2px solid transparent;margin-bottom:-1px}
-.sa-tabs button.active{color:var(--text);background:linear-gradient(180deg,rgba(122,105,233,.18),rgba(122,105,233,.05));border-bottom-color:var(--accent2)}
+.sa-tabs button.active{color:var(--text);background:linear-gradient(180deg,rgba(20,184,166,.22),rgba(20,184,166,.07));border-bottom-color:var(--accent2)}
 .sa-conn{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:stretch}
 .sa-box{display:grid;grid-template-columns:auto 1fr;grid-auto-rows:auto;column-gap:16px;row-gap:12px;padding:20px;border:1px solid var(--line);border-radius:13px;background:var(--input);align-content:start}
-html[data-sa-theme="light"] .sa-box{background:#f8f9fd}
+html[data-sa-theme="light"] .sa-box{background:#f4fbfb}
 .sa-box>.sa-big{grid-row:1/3;width:48px;height:48px;display:grid;place-items:center;color:var(--text)}
 .sa-box>.sa-big svg{width:46px;height:46px;fill:currentColor}
-.sa-box.url .sa-big{border-radius:12px;background:#241f55;color:#b3a6ff;border:1px solid rgba(122,105,233,.3)}
+.sa-box.url .sa-big{border-radius:12px;background:#0d3438;color:#7fe8df;border:1px solid rgba(20,184,166,.32)}
 .sa-box.url .sa-big svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sa-box h3{font-size:14px;font-weight:700;align-self:end}
 .sa-box>p{font-size:11.5px;color:var(--muted);line-height:1.55;align-self:start}
@@ -146,7 +146,7 @@ html[data-sa-theme="light"] .sa-box{background:#f8f9fd}
 #repoCard .sa-box button{min-height:44px}
 #repoCard .sa-box>button.block:first-of-type:before,.sa-box.oauth button.block:before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--gh) center/contain no-repeat;mask:var(--gh) center/contain no-repeat;flex:none}
 .sa-box.oauth button.block{display:flex;align-items:center;justify-content:center;gap:9px}
-.sa-box.url button{background:linear-gradient(135deg,#8b6cff,#6f4ff0);color:#fff;border:0;text-transform:capitalize}
+.sa-box.url button{background:#1f5aa6;color:#fff;border:0;text-transform:capitalize}
 #githubFallbackNote,#githubAccountChoice,#githubRepoChooser,#connectedReposCard,#scanStatusBanner,#scanActions{margin-top:16px}
 #githubAccountChoice{background:var(--panel2)}
 #githubRepoSelect{flex:1;width:100%!important;border:1px solid var(--line2)!important;background:var(--input)!important;color:var(--text)!important;padding:0 12px!important;border-radius:10px!important}
@@ -172,7 +172,7 @@ table.sa-t{width:100%;border-collapse:collapse;font-size:11.5px;min-width:600px}
 .sa-t tbody tr:hover td{background:var(--panel2)}
 .sa-repo{display:flex;align-items:center;gap:9px;font-weight:500;max-width:150px}
 .sa-repo i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--text);border:1px solid var(--line)}
-html[data-sa-theme="dark"] .sa-repo i{background:#05080f}
+html[data-sa-theme="dark"] .sa-repo i{background:#03181f}
 .sa-repo i svg{width:17px;height:17px;fill:currentColor}
 .sa-repo span{overflow:hidden;text-overflow:ellipsis}
 .sa-f-bad{color:var(--red);font-weight:700}
@@ -198,10 +198,10 @@ html[data-sa-theme="dark"] .sa-repo i{background:#05080f}
 .sa-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 4px 0;font-size:12px;color:var(--muted)}
 .sa-pager{display:flex;gap:8px}
 .sa-pager button{width:34px;min-height:34px;padding:0;border-radius:8px;background:var(--panel2);color:var(--text);border:1px solid var(--line2)}
-.sa-pager button.on{background:linear-gradient(135deg,#8b6cff,#6f4ff0);color:#fff;border:0}
+.sa-pager button.on{background:#1f5aa6;color:#fff;border:0}
 .sa-pager button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* ---------- results (JS rendered) ---------- */
-#improveBanner:not(.has-data),#regressionCard:not(.has-data),#domainScoresCard:not(.has-data),#scoreCard:not(.has-data),#capabilitiesCard:not(.has-data),#topRisksCard:not(.has-data),#fixCard:not(.has-data),#graphCard:not(.has-data),#findingsCard:not(.has-data),#findingsCard:not([data-live]){display:none!important}
+#improveBanner:not(.has-data),#regressionCard:not(.has-data),#domainScoresCard:not(.has-data),#scoreCard:not(.has-data),#capabilitiesCard:not(.has-data),#topRisksCard:not(.has-data),#fixCard:not(.has-data),#graphCard:not(.has-data),#findingsCard:not(.has-data){display:none!important}
 body[data-page="history"] #repoCard,body[data-page="history"] #improveBanner,body[data-page="history"] #regressionCard,body[data-page="history"] #domainScoresCard,body[data-page="history"] #scoreCard,body[data-page="history"] #capabilitiesCard,body[data-page="history"] #topRisksCard,body[data-page="history"] #fixCard,body[data-page="history"] #graphCard,body[data-page="history"] #findingsCard{display:none!important}
 .domain-score-grid.has-data{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
 .domain-score-grid .card{margin:0}
@@ -235,7 +235,7 @@ body[data-page="history"] #repoCard,body[data-page="history"] #improveBanner,bod
 .detail-box{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .code{margin:10px 0;padding:12px 14px;background:var(--code);border:1px solid var(--line);border-radius:10px;font:12.5px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre;color:var(--text)}
 .why-line{font-size:13px;margin-top:8px}.evidence-list{font-size:12.5px;color:var(--muted);margin:10px 0 0;padding-left:18px;line-height:1.7}
-.fix-cta{margin-top:10px;padding:12px;border-radius:10px;background:rgba(122,105,233,.1);border:1px solid rgba(122,105,233,.3);font-size:13px}
+.fix-cta{margin-top:10px;padding:12px;border-radius:10px;background:rgba(20,184,166,.12);border:1px solid rgba(20,184,166,.32);font-size:13px}
 .detail-actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
 .fix-list{margin:14px 0}.potential-line{font-size:15px}.points-big{color:var(--green);font-weight:800}
 .chain{padding:12px 0;border-top:1px solid var(--line)}.chain:first-child{border-top:0}.chain-step{font-size:13px;padding:3px 0}.chain-arrow{color:var(--muted2);padding-left:6px}.chain-step.leaf{color:var(--purple);font-weight:700}
@@ -247,7 +247,7 @@ body[data-page="history"] #repoCard,body[data-page="history"] #improveBanner,bod
 .finding-filter-btn{padding:0 14px;min-height:34px;border-radius:999px;background:var(--panel2);color:var(--muted);border:1px solid var(--line2);font-size:12px}
 .finding-filter-btn.active{background:var(--btnsoft);color:var(--btnsoft-t);border-color:var(--accent)}
 .finding-summary{font-size:12px;color:var(--muted);margin-bottom:12px}.finding-summary strong{color:var(--text)}
-.finding-domain-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(122,105,233,.14);border:1px solid rgba(122,105,233,.3)}
+.finding-domain-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(20,184,166,.16);border:1px solid rgba(20,184,166,.32)}
 .finding-domain-badge.security{background:rgba(56,189,248,.12);border-color:rgba(56,189,248,.28)}.finding-domain-badge.lead{background:rgba(245,158,11,.12);border-color:rgba(245,158,11,.28)}
 details.all-findings{border:1px solid var(--line);border-radius:12px;padding:6px 14px;background:var(--panel2)}
 details.all-findings summary{cursor:pointer;padding:10px 0;font-weight:650}
@@ -270,9 +270,11 @@ body{padding-left:62px}.sa-side{width:62px;padding:16px 8px}.sa-nav a,.sa-side-b
 html[data-sa-compact="true"] .card,html[data-sa-compact="true"] .sa-stat{padding:14px}
 html[data-sa-compact="true"] .wrap#overviewSection{padding-top:20px}
 :root{--gh:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z'/></svg>")}
-.sa-t td,.sa-t th{padding-left:5px;padding-right:5px}.sa-repo{max-width:125px}.sa-chip{padding:4px 9px}.sa-view{padding:0 9px;font-size:10.5px}.sa-t{font-size:11px}html[data-sa-theme="light"] .sa-stat.blue .sa-stat-ic,html[data-sa-theme="light"] .sa-box.url .sa-big{background:#ece9ff;color:#6554d9}#hCard,#recentScans{padding:16px}.sa-t td:first-child,.sa-t th:first-child{padding-left:6px}</style>
+.sa-t td,.sa-t th{padding-left:5px;padding-right:5px}.sa-repo{max-width:125px}.sa-chip{padding:4px 9px}.sa-view{padding:0 9px;font-size:10.5px}.sa-t{font-size:11px}html[data-sa-theme="light"] .sa-stat.blue .sa-stat-ic,html[data-sa-theme="light"] .sa-box.url .sa-big{background:#d9f3f0;color:#0f766e}#hCard,#recentScans{padding:16px}.sa-t td:first-child,.sa-t th:first-child{padding-left:6px}</style>
+<link rel="stylesheet" href="theme.css">
 </head>
-<body>
+<body class="app-page">
+<a class="sa-skip-link" href="#home">Skip to main content</a>
 
 <aside class="secureai-history-rail" aria-label="Workspace navigation">
 <a class="brand" href="dashboard.html" title="Overview" aria-label="Overview">S</a>
@@ -381,24 +383,7 @@ function secureaiLogout(){try{sessionStorage.removeItem('aisc_session');sessionS
 
 <div class="wrap" id="overviewSection">
 
-  <div class="hero legacy-login-hero">
-    <div class="brand-row"><div class="brand-mark">S</div><div><div class="logo">SECUREAI <span class="brand-beta">PILOT</span></div><div class="brand-caption">AI SECURITY POSTURE</div></div><div class="hero-status"><span class="live-dot"></span> Security workspace</div></div>
-    <h1>Understand your AI risk. <span>Ship with confidence.</span></h1>
-    <p>Discover risky capabilities, review security findings, and prioritize fixes across your AI-enabled codebase.</p>
-  </div>
 
-  <section class="trust-panel legacy-trust-panel" aria-label="SecureAI platform highlights">
-    <div class="trust-panel-top"><span class="eyebrow">AI SECURITY, MADE ACTIONABLE</span><span class="orbit-status"><i></i> Built for teams</span></div>
-    <div class="security-visual" aria-hidden="true">
-      <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
-      <div class="core-shield"><svg viewBox="0 0 64 72" role="presentation"><path d="M32 4 55 13v18c0 16-9 27-23 36C18 58 9 47 9 31V13Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="m21 35 7 7 15-17" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-      <span class="orbit-node node-a">AI</span><span class="orbit-node node-b">✓</span><span class="orbit-node node-c">↗</span>
-    </div>
-    <div class="trust-panel-copy"><h2>Know what to fix.<br><span>Before it becomes a risk.</span></h2><p>Turn code-level signals into a clearer, prioritized view of your AI security posture.</p></div>
-    <div class="feature-row"><div class="feature-icon">⌕</div><div><strong>Discover hidden risks</strong><small>Surface risky capabilities in your codebase</small></div><span class="feature-arrow">↗</span></div>
-    <div class="feature-row"><div class="feature-icon">◎</div><div><strong>Prioritize with context</strong><small>Focus attention on the findings that matter</small></div><span class="feature-arrow">↗</span></div>
-    <div class="trust-footer"><span class="footer-check">✓</span> A clearer path from findings to fixes</div>
-  </section>
 
   <div id="authCard" class="card">
     <div class="card-title">Get started</div>
@@ -409,7 +394,7 @@ function secureaiLogout(){try{sessionStorage.removeItem('aisc_session');sessionS
       <button onclick="signup()">Sign up</button>
       <button class="secondary" onclick="login()">Log in</button>
     </div>
-    <div id="authError" class="error"></div>
+    <div id="authError" class="error" role="alert"></div>
     <input id="apiBase" type="hidden" value="" aria-hidden="true" />
   </div>
 
@@ -443,11 +428,11 @@ function secureaiLogout(){try{sessionStorage.removeItem('aisc_session');sessionS
     </div>
 
     <div class="or-sep">or paste a repo URL</div>
-    <input id="repoUrl" placeholder="https://github.com/your-org/your-repo.git" />
+    <label for="repoUrl">GitHub repository URL</label><input id="repoUrl" placeholder="https://github.com/your-org/your-repo" aria-describedby="repoUrlHint" inputmode="url" autocomplete="off" /><p class="sa-field-hint" id="repoUrlHint">Paste a GitHub repository URL, for example https://github.com/your-org/your-repo. Only connect repositories you are authorised to review.</p>
     <button class="secondary block" onclick="addAndScan()">Connect &amp; scan</button>
     <div id="scanActions" class="scan-actions"><div class="section-kicker">LATEST SCAN</div><div class="scan-actions-row"><button class="secondary" onclick="rescan()" id="rescanBtn" style="display:none; margin-top:8px;">Rescan repository</button>
     <button class="secondary" onclick="downloadReport()" id="reportBtn" style="display:none; margin-top:8px;">Download Safety Report (PDF)</button></div></div>
-    <div id="scanStatusBanner" class="status-banner" style="display:none"></div>
+    <div id="scanStatusBanner" class="status-banner" style="display:none" role="status" aria-live="polite"></div>
   </div>
 
   <div id="improveBanner" class="improve-banner" style="display:none"></div>
@@ -771,7 +756,6 @@ async function connectGithub() {
     }
   }
 }
-
 
 async function loadGithubRepos() {
   const chooser = document.getElementById('githubRepoChooser');
@@ -1155,6 +1139,19 @@ async function downloadHistoryReport(id) {
   const r = await fetch(api() + '/scans/' + encodeURIComponent(id) + '/report.pdf', { headers: headers() });
   if (!r.ok) { alert('Could not download that scan report. It may no longer be available.'); return; }
   const blob = await r.blob(); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'secureai-report-' + id + '.pdf'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+
+async function deleteHistoryScan(id) {
+  if (!confirm('Delete this scan and its findings from SecureAI? This cannot be undone.')) return;
+  const r = await fetch(api() + '/scans/' + encodeURIComponent(id), { method: 'DELETE', headers: headers() });
+  if (!r.ok) {
+    alert('Could not delete this scan. It may already have been removed.');
+    return;
+  }
+  const remaining = readScanHistory().filter(entry => String(entry.scanId) !== String(id));
+  try { localStorage.setItem('secureai_scan_history', JSON.stringify(remaining)); } catch (e) {}
+  if (window.SA && SA.toast) SA.toast('Scan deleted.');
+  if (window.SA && typeof SA.refresh === 'function') SA.refresh(); else renderScanHistory();
 }
 
 async function downloadReport() {
@@ -1740,8 +1737,8 @@ top.innerHTML='<a class="sa-brand" href="dashboard.html" aria-label="SecureAI ov
 '<div class="sa-bell-wrap"><button type="button" class="sa-icon-btn" id="saBell" aria-label="Notifications">'+I.bell+'<i class="sa-dot" id="saBellDot"></i></button><div class="sa-pop" id="saBellPop"></div></div>'+
 '<a class="sa-avatar" href="settings.html" aria-label="Profile and settings">S</a>';
 const side=document.createElement('aside');side.className='sa-side';side.setAttribute('aria-label','Workspace navigation');
-const n=(h,k,l,i)=>'<a href="'+h+'"'+(active===k?' class="active" aria-current="page"':'')+'>'+I[i]+'<span>'+l+'</span></a>';
-side.innerHTML='<nav class="sa-nav">'+n('dashboard.html','ov','Overview','ov')+n('history.html','hi','History','hi')+n('settings.html','se','Settings','se')+'</nav><div class="sa-side-bottom"><button type="button" id="saHelp">'+I.help+'<span>Help &amp; Support</span></button><button type="button" id="saOut">'+I.out+'<span>Log out</span></button></div>';
+const n=(h,k,l,i)=>'<a href="'+h+'" title="'+l+'" aria-label="'+l+'"'+(active===k?' class="active" aria-current="page"':'')+'>'+I[i]+'<span>'+l+'</span></a>';
+side.innerHTML='<nav class="sa-nav">'+n('dashboard.html','ov','Overview','ov')+n('history.html','hi','History','hi')+n('settings.html','se','Settings','se')+'</nav><div class="sa-side-bottom"><button type="button" id="saHelp" title="Help &amp; Support" aria-label="Help &amp; Support">'+I.help+'<span>Help &amp; Support</span></button><button type="button" id="saOut" title="Log out" aria-label="Log out">'+I.out+'<span>Log out</span></button></div>';
 document.body.prepend(side);document.body.prepend(top);
 $('#saOut').onclick=SA.logout;$('#saHelp').onclick=()=>SA.toast('Help & Support is not configured for this workspace yet.');
 const pops=['saWsPop','saBellPop'];const closeAll=()=>pops.forEach(i=>$('#'+i).classList.remove('open'));
@@ -1766,11 +1763,13 @@ SA.findingsCell=x=>{if(x.findings==null)return '—';const f=x.findings,h=x.high
 SA.scoreCell=x=>x.score==null?'—':'<span class="sa-score '+(x.score>=80?'ok':'bad')+'">'+x.score+'%</span>';
 SA.history=()=>{try{const h=JSON.parse(localStorage.getItem('secureai_scan_history')||'[]');return Array.isArray(h)?h:[]}catch(e){return[]}};
 SA.row=function(x,num){const ok=/fail|error|progress|pending|running/i.test(x.status||'')?false:true;
-return '<tr>'+(num!=null?'<td>'+num+'</td>':'')+'<td><div class="sa-repo" title="'+SA.esc(x.repoName)+'"><i>'+GH+'</i><span>'+SA.esc(SA.repoName(x.repoName))+'</span></div></td><td>'+SA.esc(SA.fmtDate(x.scannedAt))+'</td><td>'+SA.statusChip(x.status)+'</td><td>'+SA.findingsCell(x)+'</td><td>'+SA.scoreCell(x)+'</td>'+
-'<td><div class="sa-act"><button type="button" class="sa-view" data-view="'+SA.esc(x.scanId)+'"'+(ok?'':' disabled')+'>View Report</button><button type="button" class="sa-more" aria-label="More actions" data-more="'+SA.esc(x.scanId)+'">&#8943;</button><div class="sa-rowmenu"><button type="button" data-rescan="'+SA.esc(x.repoId)+'">Rescan repository</button><button type="button" data-view="'+SA.esc(x.scanId)+'">Download PDF report</button></div></div></td></tr>'};
-SA.bindRows=function(root){root.querySelectorAll('[data-view]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(typeof downloadHistoryReport==='function')downloadHistoryReport(b.dataset.view)});
+return '<tr>'+(num!=null?'<td data-label="#">'+num+'</td>':'')+'<td data-label="Repository"><div class="sa-repo" title="'+SA.esc(x.repoName)+'"><i>'+GH+'</i><span>'+SA.esc(SA.repoName(x.repoName))+'</span></div></td><td data-label="Scan Date">'+SA.esc(SA.fmtDate(x.scannedAt))+'</td><td data-label="Status">'+SA.statusChip(x.status)+'</td><td data-label="Findings">'+SA.findingsCell(x)+'</td><td data-label="Security Score">'+SA.scoreCell(x)+'</td>'+
+'<td data-label="Actions"><div class="sa-act"><button type="button" class="sa-view" data-view="'+SA.esc(x.scanId)+'"'+(ok?'':' disabled')+'>Open Report</button><button type="button" class="sa-more" aria-label="More actions" data-more="'+SA.esc(x.scanId)+'">&#8943;</button><div class="sa-rowmenu"><button type="button" data-rescan="'+SA.esc(x.repoId)+'">Rescan repository</button><button type="button" data-download="'+SA.esc(x.scanId)+'">Download PDF report</button><button type="button" class="danger" data-delete-scan="'+SA.esc(x.scanId)+'">Delete scan</button></div></div></td></tr>'};
+SA.bindRows=function(root){root.querySelectorAll('[data-view]').forEach(b=>b.onclick=e=>{e.stopPropagation();location.href='dashboard.html?scan='+encodeURIComponent(b.dataset.view)});
+root.querySelectorAll('[data-download]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(typeof downloadHistoryReport==='function')downloadHistoryReport(b.dataset.download)});
+root.querySelectorAll('[data-delete-scan]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(typeof deleteHistoryScan==='function')deleteHistoryScan(b.dataset.deleteScan)});
 root.querySelectorAll('[data-rescan]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(typeof rescanHistoryRepo==='function'){SA.toast('Rescan started — results will appear in your history.');rescanHistoryRepo(b.dataset.rescan)}});
-root.querySelectorAll('[data-more]').forEach(b=>b.onclick=e=>{e.stopPropagation();const m=b.nextElementSibling,o=m.classList.contains('open');document.querySelectorAll('.sa-rowmenu.open').forEach(x=>x.classList.remove('open'));if(!o)m.classList.add('open')})};
+root.querySelectorAll('[data-more]').forEach(b=>b.onclick=e=>{e.stopPropagation();const m=b.nextElementSibling,o=m.classList.contains('open');document.querySelectorAll('.sa-rowmenu.open').forEach(x=>x.classList.remove('open'));if(!o){m.classList.add('open');const br=b.getBoundingClientRect(),mw=m.offsetWidth||160,mh=m.offsetHeight||120;let left=Math.max(8,Math.min(window.innerWidth-mw-8,br.right-mw));let top=br.bottom+6;if(top+mh>window.innerHeight-8)top=Math.max(8,br.top-mh-6);m.style.position='fixed';m.style.left=left+'px';m.style.top=top+'px';m.style.right='auto'}})};
 /* enrich stored history with score/findings of the scan that just completed */
 SA.enrich=function(){try{if(typeof scanId==='undefined'||!scanId)return;const sn=document.getElementById('scoreNum');const sc=sn?parseInt(sn.textContent,10):NaN;if(isNaN(sc)||!Array.isArray(allFindingsCache)||!document.getElementById('findingsList').children.length&&!allFindingsCache.length&&false)return;
 const open=allFindingsCache.filter(f=>f.scored&&f.status!=='resolved');const high=open.filter(f=>f.severity==='HIGH'||f.severity==='CRITICAL').length;
@@ -1787,7 +1786,7 @@ SA.build('hi',{onSearch:v=>{state.q=v;state.page=1;render()}});
 $('#saSearch').value=state.q;
 const sv=p=>'<svg viewBox="0 0 24 24">'+p+'</svg>';
 const box=document.createElement('div');
-box.innerHTML='<div class="sa-pagehead"><div><div class="sa-kicker">HISTORY</div><h1>Scan History</h1><p>View and manage all your repository scans and security findings.</p></div><a class="sa-btn" href="dashboard.html">'+sv('<path d="M12 5v14M5 12h14"/>')+' New Scan</a></div>'+
+box.innerHTML='<div class="sa-pagehead"><div><div class="sa-kicker">HISTORY</div><h1>Scan History</h1><p>View and manage all your repository scans and security findings.</p></div><a class="sa-btn" href="dashboard.html?new=1">'+sv('<path d="M12 5v14M5 12h14"/>')+' New Scan</a></div>'+
 '<div class="sa-toolbar"><label class="sa-s">'+I.search+'<input id="hq" placeholder="Search repositories..." aria-label="Search repositories"></label>'+
 '<select id="hs" aria-label="Status"><option value="all">All Statuses</option><option value="completed">Completed</option><option value="progress">In Progress</option><option value="failed">Failed</option></select>'+
 '<select id="ht" aria-label="Time range"><option value="all">All Time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="365">Last 12 months</option></select>'+
@@ -1822,5 +1821,6 @@ const obs=new MutationObserver(()=>{SA.enrich();render()});
 })();
 </script>
 <script src="async-scans.js"></script>
+<script src="motion.js" defer></script>
 </body>
 </html>

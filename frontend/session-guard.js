@@ -144,10 +144,26 @@
   }
 
   // 5. scan history for THIS account, rebuilt from the server
-  function syncHistory() {
-    var now = Date.now(), last = 0;
-    try { last = parseInt(sessionStorage.getItem('secureai_last_sync') || '0', 10) || 0; } catch (e) {}
-    if (!ownerChanged && readHistory().length && now - last < 120000) return Promise.resolve();
+  function mapHistoryStatus(st) {
+    st = String(st || '');
+    return st === 'completed' ? 'completed' : (st === 'failed' || st === 'cancelled' ? 'failed' : 'in progress');
+  }
+  function mapServerScans(rows) {
+    return rows.map(function (sc) {
+      var item = {
+        scanId: sc.id,
+        repoId: sc.repository_id,
+        repoName: sc.repo_url || sc.repo_name || 'Repository',
+        scannedAt: sc.finished_at || sc.started_at,
+        status: mapHistoryStatus(sc.status),
+        score: sc.score == null ? undefined : sc.score,
+        findings: typeof sc.findings === 'number' ? sc.findings : undefined,
+        high: typeof sc.high === 'number' ? sc.high : undefined
+      };
+      return item;
+    });
+  }
+  function syncHistoryLegacy() {
     return getJson('/repositories').then(function (repos) {
       if (!Array.isArray(repos)) return;
       return Promise.all(repos.map(function (r) {
@@ -156,17 +172,12 @@
         var rows = [];
         lists.forEach(function (x) { x.s.forEach(function (sc) { rows.push({ r: x.r, sc: sc }); }); });
         rows.sort(function (a, b) { return new Date(b.sc.started_at) - new Date(a.sc.started_at); });
-        rows = rows.slice(0, 20);
-        var local = {};
-        readHistory().forEach(function (h) { local[h.scanId] = h; });
+        rows = rows.slice(0, 100);
         return Promise.all(rows.map(function (o) {
-          var sc = o.sc, st = String(sc.status || '');
-          var status = st === 'completed' ? 'completed' : (st === 'failed' || st === 'cancelled' ? 'failed' : 'in progress');
-          var item = { scanId: sc.id, repoId: o.r.id, repoName: o.r.repo_url, scannedAt: sc.finished_at || sc.started_at, status: status };
-          var prev = local[sc.id];
-          if (prev && prev.score != null) { item.score = prev.score; item.findings = prev.findings; item.high = prev.high; return item; }
+          var sc = o.sc, status = mapHistoryStatus(sc.status);
+          var item = { scanId: sc.id, repoId: o.r.id, repoName: o.r.repo_url || o.r.repo_name, scannedAt: sc.finished_at || sc.started_at, status: status };
+          if (sc.score != null) item.score = sc.score;
           if (status !== 'completed') return item;
-          item.score = sc.score;
           return getJson('/scans/' + encodeURIComponent(sc.id) + '/findings').then(function (f) {
             if (Array.isArray(f)) {
               var open = f.filter(function (x) { return x.scored && x.status !== 'resolved'; });
@@ -175,11 +186,22 @@
             }
             return item;
           });
-        })).then(function (items) {
-          try { localStorage.setItem(HISTORY, JSON.stringify(items)); sessionStorage.setItem('secureai_last_sync', String(Date.now())); } catch (e) {}
-          repaint();
-        });
+        }));
       });
+    });
+  }
+  function syncHistory(force) {
+    var now = Date.now(), last = 0;
+    try { last = parseInt(sessionStorage.getItem('secureai_last_sync') || '0', 10) || 0; } catch (e) {}
+    if (!force && !ownerChanged && readHistory().length && now - last < 30000) return Promise.resolve();
+    return getJson('/scans?limit=100').then(function (rows) {
+      if (Array.isArray(rows)) return mapServerScans(rows);
+      return syncHistoryLegacy(); // older API deployments without the aggregate endpoint
+    }).then(function (items) {
+      if (!items) return;
+      try { localStorage.setItem(HISTORY, JSON.stringify(items)); sessionStorage.setItem('secureai_last_sync', String(Date.now())); } catch (e) {}
+      repaint();
+      try { window.dispatchEvent(new CustomEvent('secureai:history', { detail: items })); } catch (e) {}
     });
   }
 

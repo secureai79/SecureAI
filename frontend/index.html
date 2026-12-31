@@ -11,7 +11,7 @@
     --panel: #13141b; --panel2: #191b24; --border: #262835; --border-soft: #1d1f2a;
     --text: #eef0f6; --muted: #8d92a5; --muted2: #6b7086;
     --critical: #f5484b; --high: #f9973a; --medium: #f2c94c; --low: #34d399;
-    --accent: #7c6cf6; --accent2: #a78bfa;
+    --accent: #7c6cf6; --accent2: #5eead4;
     --radius: 18px; --radius-sm: 12px;
     --shadow: 0 8px 30px rgba(0,0,0,0.35);
   }
@@ -46,7 +46,7 @@
   input:focus { outline: none; border-color: var(--accent); }
 
   button {
-    padding: 12px 18px; background: linear-gradient(135deg, var(--accent), #6753e0); color: white;
+    padding: 12px 18px; background:#1f5aa6; color: white;
     border: none; border-radius: var(--radius-sm); cursor: pointer; font-weight: 600; font-size: 14px;
     transition: transform .1s ease, opacity .15s ease;
   }
@@ -351,7 +351,7 @@ body { min-height:100vh; background-attachment:fixed; letter-spacing:.005em; }
 #authCard:before { content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(#6b9aff,#5366e8); }
 input,select { background:#0a1322; border-color:#2b3b55; padding:13px 14px; border-radius:10px; }
 input:focus,select:focus { border-color:#6f99ff; box-shadow:0 0 0 3px rgba(91,140,255,.13); }
-button { background:linear-gradient(135deg,#6597ff,#4d6fe5); border-radius:10px; box-shadow:0 5px 15px rgba(65,99,206,.14); }
+button { background:#1f5aa6; border-radius:6px; box-shadow:0 5px 15px rgba(65,99,206,.14); }
 button.secondary { background:#14233a; border-color:#2b3d59; box-shadow:none; }
 button.ghost { box-shadow:none; }
 button:hover { filter:brightness(1.08); opacity:1; }
@@ -384,8 +384,6 @@ button:hover { filter:brightness(1.08); opacity:1; }
   .row { flex-wrap:wrap; }
   .row > * { min-width:130px; }
 }
-
-
 
 /* ===== SecureAI Professional SaaS polish ===== */
 :root {
@@ -432,7 +430,7 @@ body {
 input, select, textarea { width: 100%; min-height: 46px; padding: 12px 14px; border: 1px solid #2b3b52 !important; border-radius: 11px !important; background: #0b1422 !important; color: #edf4ff !important; outline: none; transition: border-color .18s, box-shadow .18s, background .18s; }
 input::placeholder, textarea::placeholder { color: #71839b; }
 input:focus, select:focus, textarea:focus { border-color: #579cff !important; box-shadow: 0 0 0 3px rgba(87, 156, 255, .14); background: #0d192a !important; }
-button { min-height: 43px; padding: 11px 17px; border: 1px solid #5c9fff; border-radius: 11px; background: linear-gradient(135deg, #438cf4, #2869d6); color: #fff; font-weight: 700; font-size: 13px; letter-spacing: .005em; box-shadow: 0 5px 15px rgba(35, 105, 214, .16); transition: transform .15s, filter .15s, border-color .15s; }
+button { min-height: 43px; padding: 11px 17px; border:1px solid #1f5aa6; border-radius:6px; background:#1f5aa6; color: #fff; font-weight: 700; font-size: 13px; letter-spacing: .005em; box-shadow: 0 5px 15px rgba(35, 105, 214, .16); transition: transform .15s, filter .15s, border-color .15s; }
 button:hover { filter: brightness(1.08); transform: translateY(-1px); }
 button:active { transform: translateY(0); }
 button.secondary { background: #142136; border-color: #314763; color: #d8e7fa; box-shadow: none; }
@@ -486,8 +484,6 @@ button.block { width: 100%; }
   button { min-height: 45px; }
 }
 
-
-
   /* SecureAI product-grade interaction layer */
   :root {
     --bg: #080d18; --panel: rgba(17, 27, 45, .88); --panel2: #142139;
@@ -526,7 +522,7 @@ button.block { width: 100%; }
   input, select, textarea { color:#f4f7ff !important; background:rgba(7,14,26,.72) !important; border:1px solid rgba(145,169,205,.22) !important; border-radius:12px !important; min-height:46px; padding:12px 14px !important; outline:none; transition:border-color .2s,box-shadow .2s,background .2s; }
   input::placeholder, textarea::placeholder { color:#70819b !important; }
   input:focus, select:focus, textarea:focus { border-color:#6ea8ff !important; box-shadow:0 0 0 4px rgba(92,151,255,.13); background:rgba(10,21,39,.96) !important; }
-  button { min-height:44px; padding:11px 17px !important; border:1px solid transparent !important; border-radius:12px !important; font-size:13px !important; font-weight:750 !important; letter-spacing:.005em; color:white !important; background:linear-gradient(135deg,#4c91f4,#6966e9) !important; box-shadow:0 7px 20px rgba(68,111,224,.22); cursor:pointer; transition:transform .18s ease,filter .18s ease,box-shadow .18s ease !important; }
+  button { min-height:44px; padding:11px 17px; border:1px solid #1f5aa6; border-radius:6px; font-size:13px; font-weight:750; letter-spacing:.005em; color:white; background:#1f5aa6; box-shadow:0 7px 20px rgba(68,111,224,.22); cursor:pointer; transition:transform .18s ease,filter .18s ease,box-shadow .18s ease; }
   button:hover { transform:translateY(-2px); filter:brightness(1.08); box-shadow:0 11px 26px rgba(68,111,224,.3); }
   button:active { transform:translateY(0) scale(.985); }
   button.secondary { color:#d9e6fb !important; background:rgba(31,47,73,.7) !important; border-color:rgba(143,170,212,.2) !important; box-shadow:none; }
@@ -560,7 +556,6 @@ button.block { width: 100%; }
   @media (min-width:900px) { #repoCard { max-width:760px; } #regressionCard,#improveBanner { max-width:100%; } }
   @media (max-width:680px) { .wrap { padding:22px 14px 70px; } .brand-row { margin-bottom:26px; } .hero-status { font-size:0; padding:10px; } .hero-status .live-dot { margin:0; } .hero h1 { font-size:36px; } .hero p { font-size:14px; } .card { padding:19px; border-radius:16px; } .domain-score-grid { grid-template-columns:1fr; } .row { flex-wrap:wrap; } .row button { flex:1; } }
   @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; } }
-
 
 /* SecureAI landing-page refinement: balanced split layout and visual hierarchy */
 .wrap { width:min(1240px, calc(100% - 64px)); display:grid; grid-template-columns:minmax(0,1.08fr) minmax(360px,.82fr); column-gap:clamp(38px,6vw,88px); align-content:start; align-items:start; padding-top:32px; }
@@ -602,7 +597,6 @@ button.block { width: 100%; }
 @media(max-width:520px) { .wrap { width:calc(100% - 28px); } .hero h1 { font-size:39px; } .hero p { font-size:14px; } .hero-status { font-size:0; padding:9px; } .trust-panel { padding:20px 17px; } .security-visual { transform:scale(.9); margin-left:-10px; margin-right:-10px; } #authCard { padding:22px 18px; } }
 @media(prefers-reduced-motion:reduce) { .trust-panel { animation:none; } }
 
-
 /* Final polish: prevent the workspace label from inheriting the card's top-edge rule. */
 #authCard::before {
   position: relative !important;
@@ -641,7 +635,6 @@ button.block { width: 100%; }
   .wrap { width: calc(100% - 28px); }
   #authCard::before { font-size: 9px; letter-spacing: .12em; padding: 6px 8px; }
 }
-
 
 /* ===== SecureAI premium refinement v3: visual polish + motion ===== */
 :root {
@@ -751,14 +744,12 @@ input, select, textarea { transition: border-color .2s ease, box-shadow .2s ease
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
-
 /* Accessible field labels for the workspace form */
 .sa-field-label {
   display: block; margin: 12px 0 7px; color: #a9bbd4;
   font-size: 11px; font-weight: 750; letter-spacing: .045em;
 }
 #authCard input { margin-top: 0; }
-
 
 /* ===== SecureAI startup landing experience v4 ===== */
 :root {
@@ -872,7 +863,6 @@ body::after {
   .trust-panel { padding: 20px 18px; }
   .trust-panel-copy h2 { font-size: 25px; }
 }
-
 
 /* ===== SecureAI product-led startup experience v5 ===== */
 :root {
@@ -1004,15 +994,14 @@ input:focus-visible, button:focus-visible { outline: 2px solid #8bbaff; outline-
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 
-
 /* ===== SecureAI editorial startup website: reference-inspired, original implementation ===== */
-:root { --sa-cream:#f5f3ee; --sa-paper:#fcfbf8; --sa-dark:#11151c; --sa-muted-dark:#69717e; --sa-purple:#a99aff; --sa-blue:#8ebcff; }
+:root { --sa-cream:#f5f3ee; --sa-paper:#fcfbf8; --sa-dark:#11151c; --sa-muted-dark:#69717e; --sa-purple:#5eead4; --sa-blue:#67d9f0; }
 body { background:#f5f3ee; color:#151922; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
 .site-nav { width:min(1240px,calc(100% - 64px)); margin:0 auto; height:88px; display:flex; align-items:center; justify-content:space-between; gap:28px; border-bottom:1px solid rgba(24,31,44,.10); position:relative; z-index:10; }
 .site-brand { display:flex; align-items:center; gap:11px; text-decoration:none; color:#141821; flex-shrink:0; }
 .site-brand-mark { width:37px; height:37px; border-radius:12px; display:grid; place-items:center; background:#151923; color:#fff; font-size:18px; font-weight:850; }
 .site-brand-name { font-size:18px; letter-spacing:-.06em; font-weight:850; line-height:1; }
-.site-brand-dot { color:#7761dd; }
+.site-brand-dot { color:#0d9488; }
 .site-brand-name small { display:block; margin-top:5px; color:#818590; font-size:8px; letter-spacing:.16em; font-weight:750; }
 .site-links { display:flex; gap:31px; align-items:center; margin-left:auto; margin-right:22px; }
 .site-links a,.nav-login { color:#5e6470; text-decoration:none; font-size:12px; font-weight:650; transition:color .2s; }
@@ -1096,7 +1085,6 @@ body { background:#f5f3ee; color:#151922; font-family:Inter,ui-sans-serif,system
 .auth-mount #authCard .card-title { color:#f5f5fb;font-size:22px;letter-spacing:-.04em;text-transform:none;margin-bottom:5px; }.auth-mount #authCard .card-title:after{content:"Create your workspace or sign in to continue.";display:block;font-size:11px;font-weight:450;letter-spacing:0;text-transform:none;color:#aeb7c8;margin-top:8px}.auth-mount #authCard .sa-field-label{color:#b9c2d2;font-size:10px;margin:14px 0 6px}.auth-mount #authCard input:not([type=hidden]){background:#151b28;color:#f4f5fb;border-color:#3a4357;min-height:45px;font-size:12px}.auth-mount #authCard .row button{font-size:11px;min-height:45px}.auth-mount #authCard .row button:first-child{background:#8d7ce8}.auth-mount #authCard .row button.secondary{background:#30384b;border-color:#414b61}.auth-mount #authCard .error{color:#ff9d9d}
 .site-footer{max-width:1180px;margin:0 auto;min-height:95px;display:flex;align-items:center;justify-content:space-between;gap:20px;color:#838791;font-size:10px}.site-footer .site-brand-name{font-size:15px}.site-footer .site-brand-mark{width:31px;height:31px;font-size:15px;border-radius:10px}.site-footer>a:last-child{color:#6d61bd;text-decoration:none;font-weight:750}
 .wrap { max-width:1180px!important;width:calc(100% - 64px)!important;margin:0 auto!important;padding:28px 0 70px!important;display:block!important; }
-.legacy-login-hero,.legacy-trust-panel { display:none!important; }
 #repoCard,#improveBanner,#regressionCard,#domainScoresCard,#scoreCard,#capabilitiesCard,#topRisksCard,#fixCard,#graphCard,#findingsCard { color:var(--text); }
 #repoCard { margin-top:26px; }
 .wrap:has(#repoCard[style*="display: block"]) { background:transparent; }
@@ -1116,7 +1104,7 @@ body[data-page="login"] .marketing-site,body[data-page="signup"] .marketing-site
 body[data-page="login"] .site-footer,body[data-page="signup"] .site-footer,body[data-page="dashboard"] .site-footer,body[data-page="repositories"] .site-footer,body[data-page="scans"] .site-footer,body[data-page="findings"] .site-footer,
 body[data-page="login"] .trust-panel,body[data-page="signup"] .trust-panel{display:none!important;}
 body[data-page="login"] .wrap,body[data-page="signup"] .wrap{min-height:calc(100vh - 40px);display:flex;align-items:center;justify-content:center;gap:28px;max-width:1120px;}
-body[data-page="login"] .legacy-login-hero,body[data-page="signup"] .legacy-login-hero{display:none!important;}
+
 body[data-page="login"] #authCard,body[data-page="signup"] #authCard{display:block!important;width:min(100%,470px);margin:32px auto;}
 body[data-page="login"] #orgName{display:none!important;} body[data-page="login"] label[for="orgName"]{display:none!important;}
 body[data-page="login"] #authCard .card-title:before{content:"Welcome back";}
@@ -1136,7 +1124,7 @@ body[data-page="scans"] #improveBanner,body[data-page="scans"] #regressionCard,b
 body[data-page="findings"] #repoCard,body[data-page="findings"] #improveBanner,body[data-page="findings"] #regressionCard,body[data-page="findings"] #domainScoresCard,body[data-page="findings"] #scoreCard,body[data-page="findings"] #capabilitiesCard,body[data-page="findings"] #graphCard,body[data-page="findings"] #topRisksCard{display:none!important;}
 body[data-page="findings"] #findingsCard,body[data-page="findings"] #fixCard{display:block!important;}
 .secureai-app-nav{position:sticky;top:0;z-index:1000;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px max(18px,calc((100vw - 1120px)/2));background:rgba(250,249,246,.96);border-bottom:1px solid #e3e0d8;backdrop-filter:blur(14px);}
-.secureai-app-nav .nav-brand{font-weight:900;color:#171923;text-decoration:none;margin-right:auto;letter-spacing:-.04em}.secureai-app-nav .nav-brand span{color:#8068e8}.secureai-app-nav a{font-size:13px;font-weight:700;color:#55596a;text-decoration:none;padding:9px 11px;border-radius:10px}.secureai-app-nav a.active{background:#ece8ff;color:#6d58d7}.secureai-app-nav .logout{border:1px solid #dedbea;background:#fff;cursor:pointer;font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:9px 12px;color:#55596a}
+.secureai-app-nav .nav-brand{font-weight:900;color:#171923;text-decoration:none;margin-right:auto;letter-spacing:-.04em}.secureai-app-nav .nav-brand span{color:#14b8a6}.secureai-app-nav a{font-size:13px;font-weight:700;color:#55596a;text-decoration:none;padding:9px 11px;border-radius:10px}.secureai-app-nav a.active{background:#ece8ff;color:#0f766e}.secureai-app-nav .logout{border:1px solid #dedbea;background:#fff;cursor:pointer;font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:9px 12px;color:#55596a}
 body[data-page="dashboard"] .wrap,body[data-page="repositories"] .wrap,body[data-page="scans"] .wrap,body[data-page="findings"] .wrap{max-width:1120px;margin:34px auto;padding:0 18px;}
 body[data-page="dashboard"] .hero,body[data-page="repositories"] .hero,body[data-page="scans"] .hero,body[data-page="findings"] .hero{display:none!important;}
 body[data-page="dashboard"] .card,body[data-page="repositories"] .card,body[data-page="scans"] .card,body[data-page="findings"] .card{box-shadow:0 14px 40px rgba(22,25,38,.06);}
@@ -1172,24 +1160,26 @@ body[data-page="login"] .wrap, body[data-page="signup"] .wrap {display:none!impo
 body[data-page="dashboard"] .wrap, body[data-page="repositories"] .wrap, body[data-page="scans"] .wrap, body[data-page="findings"] .wrap {display:block!important;}
 body[data-page="dashboard"] #repoCard {display:none!important;}
 body[data-page="dashboard"] #authCard, body[data-page="repositories"] #authCard, body[data-page="scans"] #authCard, body[data-page="findings"] #authCard {display:none!important;}
-body[data-page="dashboard"] .wrap:before {content:'SECURITY OVERVIEW';display:block;color:#8068e8;font-weight:800;letter-spacing:.16em;font-size:11px;margin:0 0 12px;}
-body[data-page="repositories"] .wrap:before {content:'REPOSITORY MANAGEMENT';display:block;color:#8068e8;font-weight:800;letter-spacing:.16em;font-size:11px;margin:0 0 12px;}
-body[data-page="scans"] .wrap:before {content:'SCAN CENTER';display:block;color:#8068e8;font-weight:800;letter-spacing:.16em;font-size:11px;margin:0 0 12px;}
-body[data-page="findings"] .wrap:before {content:'FINDINGS & REMEDIATION';display:block;color:#8068e8;font-weight:800;letter-spacing:.16em;font-size:11px;margin:0 0 12px;}
+body[data-page="dashboard"] .wrap:before {content:'SECURITY OVERVIEW';display:block;color:#14b8a6;font-weight:800;letter-spacing:.16em;font-size:11px;margin:0 0 12px;}
+body[data-page="repositories"] .wrap:before {content:'REPOSITORY MANAGEMENT';display:block;color:#14b8a6;font-weight:800;letter-spacing:.16em;font-size:11px;margin:0 0 12px;}
+body[data-page="scans"] .wrap:before {content:'SCAN CENTER';display:block;color:#14b8a6;font-weight:800;letter-spacing:.16em;font-size:11px;margin:0 0 12px;}
+body[data-page="findings"] .wrap:before {content:'FINDINGS & REMEDIATION';display:block;color:#14b8a6;font-weight:800;letter-spacing:.16em;font-size:11px;margin:0 0 12px;}
 body[data-page="dashboard"] #findingsCard, body[data-page="dashboard"] #fixCard {display:none!important;}
 body[data-page="repositories"] #repoCard, body[data-page="scans"] #repoCard {display:block!important;}
 body[data-page="scans"] #repoCard > *:not(#scanStatusBanner):not(#reportBtn):not(#rescanBtn) {display:none!important;}
 body[data-page="scans"] #repoCard .card-title:first-child {display:block!important;}
 body[data-page="scans"] #repoUrl, body[data-page="scans"] #rescanBtn, body[data-page="scans"] #reportBtn, body[data-page="scans"] #scanStatusBanner {display:block!important;}
-body[data-page="scans"] #repoCard button[onclick="addAndScan()"] {display:block!important;}
+
 body[data-page="findings"] #findingsCard, body[data-page="findings"] #fixCard {display:block!important;}
 body[data-page="login"] .secureai-app-nav, body[data-page="signup"] .secureai-app-nav {display:none!important;}
 body[data-page="landing"] .secureai-app-nav {display:none!important;}
-.secureai-app-nav a.active {box-shadow:inset 0 -2px #8068e8;}
+.secureai-app-nav a.active {box-shadow:inset 0 -2px #14b8a6;}
 @media(max-width:760px){body[data-page="login"] .signup-section,body[data-page="signup"] .signup-section{grid-template-columns:1fr;gap:24px;padding:36px 20px;}body[data-page="login"] .signup-copy,body[data-page="signup"] .signup-copy{display:none;}}
 </style>
+<link rel="stylesheet" href="theme.css">
 </head>
-<body>
+<body class="landing-page">
+<a class="sa-skip-link" href="#home">Skip to main content</a>
 <nav class="secureai-app-nav" aria-label="SecureAI navigation"><a class="nav-brand" href="index.html">secureai<span>.</span></a><a data-nav="dashboard" href="dashboard.html">Overview</a><a data-nav="repositories" href="dashboard.html">Repositories</a><a data-nav="scans" href="history.html">Scans</a><a data-nav="findings" href="history.html">Findings</a><a href="index.html#platform">Platform</a><button class="logout" type="button" onclick="secureaiLogout()">Log out</button></nav>
 <script>
 (function(){const p=(location.pathname.split('/').pop()||'index.html').toLowerCase().replace('.html','');const page=['login','signup','dashboard','repositories','scans','findings'].includes(p)?p:'landing';document.body.dataset.page=page;document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===page)a.classList.add('active')});const n=document.querySelector('.secureai-app-nav');if(n){if(page==='landing'){n.querySelectorAll('[data-nav],.logout').forEach(e=>e.style.display='none')}else{n.querySelector('a[href="index.html#platform"]').style.display='none';}}if(page==='login'){const pw=document.getElementById('password');if(pw)pw.autocomplete='current-password';}if(page==='signup'){const pw=document.getElementById('password');if(pw)pw.autocomplete='new-password';}});})();
@@ -1201,39 +1191,39 @@ function secureaiLogout(){try{sessionStorage.removeItem('aisc_session')}catch(e)
     <span class="site-brand-mark">S</span>
     <span class="site-brand-name">secureai<span class="site-brand-dot">.</span><small>AI SECURITY POSTURE</small></span>
   </a>
-  <nav class="site-links" aria-label="Main navigation">
-    <a href="#platform">Platform</a><a href="#how-it-works">How it works</a><a href="#why-secureai">Why SecureAI</a>
+  <nav class="site-links" id="site-links" aria-label="Main navigation">
+    <a href="#platform">Platform</a><a href="#how-it-works">How it works</a><a href="#getting-started">Getting started</a><a href="#faq">FAQ</a>
   </nav>
   <div class="site-nav-actions">
     <button class="nav-login" type="button" onclick="location.href='login.html'">Log in</button>
-    <button class="nav-cta" type="button" onclick="location.href='signup.html'">Get started <span>↗</span></button>
+    <button class="nav-cta" type="button" onclick="location.href='signup.html'">Get started</button>
   </div>
-  <button class="mobile-menu-toggle" type="button" aria-label="Open navigation" onclick="document.body.classList.toggle('nav-open')">☰</button>
+  <button class="mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-links" onclick="document.body.classList.toggle('nav-open')"><span></span><span></span></button>
 </header>
 
-<main class="marketing-site" id="home">
+<main class="marketing-site" id="home" tabindex="-1">
   <section class="marketing-hero">
     <div class="hero-copy">
-      <div class="eyebrow-pill"><span class="eyebrow-dot"></span> AI SECURITY, BUILT FOR WHAT'S NEXT</div>
-      <h1>Build with AI.<br><span>Stay in control.</span></h1>
-      <p class="hero-lede">Understand what your AI-enabled code can do, uncover risky capabilities, and give your team a clearer path from findings to fixes.</p>
+      <div class="eyebrow-pill"><span class="eyebrow-dot"></span> AI security platform</div>
+      <h1 aria-label="Security visibility for AI-enabled applications.">Security visibility for<br><span aria-hidden="true">AI-enabled applications.</span></h1>
+      <p class="hero-lede">Connect a repository and SecureAI will map what your AI features can access or do, explain each finding in plain language, and help you decide what to fix first.</p>
       <div class="hero-actions">
-        <button class="hero-primary" type="button" onclick="location.href='signup.html'">Explore SecureAI <span>↗</span></button>
-        <a class="hero-secondary" href="#platform">See how it works <span>↓</span></a>
+        <button class="hero-primary" type="button" onclick="location.href='signup.html'">Create a workspace</button>
+        <a class="hero-secondary" href="#how-it-works">See how it works</a>
       </div>
-      <div class="hero-proof"><span class="proof-icon">✓</span><span>Designed for developers and teams building with AI</span></div>
+      <p class="hero-next-step">First scan: create a workspace, connect a repository you are authorised to review, then open your findings.</p>
     </div>
     <div class="hero-product" aria-label="Illustrative SecureAI security overview">
       <div class="product-glow"></div>
       <div class="product-window">
         <div class="product-window-top"><div class="window-dots"><i></i><i></i><i></i></div><span>SECUREAI / WORKSPACE</span><span class="window-status"><i></i> Overview</span></div>
         <div class="product-body">
-          <aside class="product-sidebar"><div class="sidebar-symbol">S</div><span class="sidebar-active">▦</span><span>⌘</span><span>⌁</span><span>⚙</span><div class="sidebar-bottom">?</div></aside>
+          <aside class="product-sidebar"><div class="sidebar-symbol">S</div><span class="sidebar-active">Overview</span><span>Scans</span><span>Findings</span><div class="sidebar-bottom">Info</div></aside>
           <div class="product-content">
-            <div class="product-greeting"><div><small>WORKSPACE OVERVIEW</small><h3>Your AI security posture</h3><p>Understand risks across your connected codebase.</p></div><span class="preview-chip"><i></i> Preview</span></div>
+            <div class="product-greeting"><div><small>WORKSPACE OVERVIEW</small><h3>Your AI security posture</h3><p>Review findings for your connected codebase.</p></div></div>
             <div class="preview-metrics">
-              <div class="preview-metric"><span>Security posture</span><strong><b class="metric-orb">◉</b> In focus</strong><small>Review findings to understand exposure</small></div>
-              <div class="preview-metric"><span>AI capabilities</span><strong><b class="metric-blue">⌘</b> Mapped</strong><small>See what your AI can do</small></div>
+              <div class="preview-metric"><span>Security posture</span><strong>In focus</strong><small>Review findings to understand exposure</small></div>
+              <div class="preview-metric"><span>AI capabilities</span><strong>Mapped</strong><small>See what your AI can do</small></div>
             </div>
             <div class="preview-panel">
               <div class="preview-panel-head"><div><strong>Findings to review</strong><small>Example interface · not live scan data</small></div><span>Prioritized view</span></div>
@@ -1241,7 +1231,7 @@ function secureaiLogout(){try{sessionStorage.removeItem('aisc_session')}catch(e)
               <div class="preview-finding"><i class="finding-dot dot-amber"></i><div><strong>Permission boundary</strong><small>Check access scope and safeguards</small></div><span class="finding-label label-medium">Review</span></div>
               <div class="preview-finding"><i class="finding-dot dot-blue"></i><div><strong>Code path to inspect</strong><small>Follow the signal to its source</small></div><span class="finding-label label-info">Info</span></div>
             </div>
-            <div class="preview-bottom"><span><i></i> Clearer context for the next decision</span><span>SecureAI <b>↗</b></span></div>
+            <div class="preview-bottom"><span>Clearer context for the next decision</span><span>SecureAI</span></div>
           </div>
         </div>
       </div>
@@ -1250,19 +1240,19 @@ function secureaiLogout(){try{sessionStorage.removeItem('aisc_session')}catch(e)
     </div>
   </section>
 
-  <div class="trust-strip"><span>MADE FOR TEAMS BUILDING WITH AI</span><i></i><span>AI CAPABILITY VISIBILITY</span><i></i><span>RISK-FOCUSED REVIEW</span><i></i><span>DEVELOPER-FIRST WORKFLOW</span></div>
+  <div class="trust-strip"><span>Built for modern engineering teams</span><i></i><span>AI capability visibility</span><i></i><span>Risk-focused review</span><i></i><span>Structured remediation workflow</span></div>
 
   <section class="marketing-section platform-section" id="platform">
-    <div class="section-intro"><span class="section-kicker">THE PLATFORM</span><h2>Security context for the<br><span>AI you’re shipping.</span></h2><p>Move beyond a wall of alerts. SecureAI helps make code-level signals easier to understand, review, and act on.</p></div>
+    <div class="section-intro"><span class="section-kicker">Platform</span><h2>Clear security context for<br><span>AI-enabled systems.</span></h2><p>SecureAI translates code-level signals into actionable security findings, helping teams understand risk and respond with confidence.</p></div>
     <div class="platform-grid">
-      <article class="platform-card platform-card-large"><div class="platform-card-visual capability-visual"><div class="capability-ring ring-a"></div><div class="capability-ring ring-b"></div><div class="capability-center">AI<span>↗</span></div><span class="capability-node node-left">Code</span><span class="capability-node node-right">Tools</span><span class="capability-node node-low">Actions</span></div><div class="platform-card-copy"><span class="card-number">01 / DISCOVER</span><h3>Understand AI capabilities</h3><p>See the actions and access paths represented in your AI-enabled codebase, so risky behavior is easier to spot.</p></div></article>
-      <article class="platform-card"><div class="platform-card-visual list-visual"><div class="list-visual-head"><span>Review queue</span><span>↗</span></div><div class="mini-list-line"><i class="mini-dot red"></i><span></span><b>High</b></div><div class="mini-list-line"><i class="mini-dot amber"></i><span></span><b>Review</b></div><div class="mini-list-line"><i class="mini-dot blue"></i><span></span><b>Info</b></div><div class="mini-list-foot">Context before urgency</div></div><div class="platform-card-copy"><span class="card-number">02 / PRIORITIZE</span><h3>Focus on meaningful findings</h3><p>Bring evidence and potential impact into view to help teams decide what deserves attention first.</p></div></article>
-      <article class="platform-card"><div class="platform-card-visual fix-visual"><div class="fix-window"><span>Suggested next step</span><div class="fix-line"><i>✓</i><b>Review permissions</b></div><div class="fix-line"><i>↗</i><b>Trace the code path</b></div><div class="fix-line"><i>○</i><b>Validate safeguards</b></div></div></div><div class="platform-card-copy"><span class="card-number">03 / TAKE ACTION</span><h3>Move from finding to fix</h3><p>Give developers a clearer starting point for investigating and addressing a potential issue.</p></div></article>
+      <article class="platform-card platform-card-large"><div class="platform-card-visual capability-visual"><div class="capability-center">AI</div><span class="capability-node node-left">Source</span><span class="capability-node node-right">Tools</span><span class="capability-node node-low">Actions</span></div><div class="platform-card-copy"><span class="card-number">01 · Discover</span><h3>Understand AI capabilities</h3><p>Identify the actions and access paths present in your AI-enabled codebase so risky behavior is easier to spot.</p></div></article>
+      <article class="platform-card"><div class="platform-card-visual list-visual"><div class="list-visual-head"><span>Review queue</span><span>3 items</span></div><div class="mini-list-line"><i class="mini-dot red"></i><span></span><b>High</b></div><div class="mini-list-line"><i class="mini-dot amber"></i><span></span><b>Medium</b></div><div class="mini-list-line"><i class="mini-dot blue"></i><span></span><b>Info</b></div><div class="mini-list-foot">Prioritized by severity and context</div></div><div class="platform-card-copy"><span class="card-number">02 · Prioritize</span><h3>Focus on meaningful findings</h3><p>Surface evidence and potential impact so teams can decide what needs attention first.</p></div></article>
+      <article class="platform-card"><div class="platform-card-visual fix-visual"><div class="fix-window"><span>Suggested actions</span><div class="fix-line"><i>01</i><b>Review permissions</b></div><div class="fix-line"><i>02</i><b>Trace the code path</b></div><div class="fix-line"><i>03</i><b>Validate safeguards</b></div></div></div><div class="platform-card-copy"><span class="card-number">03 · Remediate</span><h3>Move from finding to fix</h3><p>Provide developers with clear, actionable steps to investigate and resolve potential issues.</p></div></article>
     </div>
   </section>
 
   <section class="why-section" id="why-secureai">
-    <div class="why-copy"><span class="section-kicker">WHY SECUREAI</span><h2>Make risk easier<br>to <span>reason about.</span></h2><p>AI systems can connect code, tools, data, and consequential actions. SecureAI is designed to help teams inspect those connections and review risk with more context.</p><a href="#how-it-works" class="text-link">See the workflow <span>↗</span></a></div>
+    <div class="why-copy"><span class="section-kicker">Why SecureAI</span><h2>Make AI-related risk<br><span>easier to assess.</span></h2><p>AI-enabled systems can connect code, tools, data, and business-critical actions. SecureAI helps teams inspect those relationships and evaluate risk with appropriate context.</p><a href="#how-it-works" class="text-link">See the workflow</a></div>
     <div class="why-points">
       <div class="why-point"><span>01</span><div><h3>Built around real code</h3><p>Start from a repository and investigate signals grounded in the project you’re building.</p></div><b>↗</b></div>
       <div class="why-point"><span>02</span><div><h3>Readable by the whole team</h3><p>Present findings in a way that helps developers understand why a signal may matter.</p></div><b>↗</b></div>
@@ -1271,39 +1261,42 @@ function secureaiLogout(){try{sessionStorage.removeItem('aisc_session')}catch(e)
   </section>
 
   <section class="workflow-section" id="how-it-works">
-    <div class="section-intro workflow-intro"><span class="section-kicker">HOW IT WORKS</span><h2>From repository to<br><span>clearer next steps.</span></h2></div>
-    <div class="workflow-steps"><div class="workflow-step"><span class="workflow-number">01</span><div class="workflow-icon">⌘</div><h3>Connect</h3><p>Connect a GitHub repository or provide a repository URL.</p></div><div class="workflow-connector">→</div><div class="workflow-step"><span class="workflow-number">02</span><div class="workflow-icon">⌕</div><h3>Analyze</h3><p>Run the available SecureAI analysis and inspect its findings.</p></div><div class="workflow-connector">→</div><div class="workflow-step"><span class="workflow-number">03</span><div class="workflow-icon">↗</div><h3>Prioritize</h3><p>Review evidence, understand impact, and decide what to address.</p></div></div>
+    <div class="section-intro workflow-intro"><span class="section-kicker">How it works</span><h2>From repository to<br><span>actionable next steps.</span></h2></div>
+    <div class="workflow-steps"><div class="workflow-step"><span class="workflow-number">01</span><div class="workflow-icon">⌘</div><h3>Connect a repository</h3><p>Connect with GitHub or paste a repository URL. Use a repository you have permission to review.</p></div><div class="workflow-connector">→</div><div class="workflow-step"><span class="workflow-number">02</span><div class="workflow-icon">⌕</div><h3>Run your first scan</h3><p>SecureAI reviews the code and lists the AI capabilities and access paths it finds, with the source location for each one.</p></div><div class="workflow-connector">→</div><div class="workflow-step"><span class="workflow-number">03</span><div class="workflow-icon">↗</div><h3>Review and decide</h3><p>Open each finding, check the evidence and potential impact, then choose what to fix. Nothing is changed for you automatically.</p></div></div>
+  </section>
+
+  <section class="help-section" id="getting-started" aria-labelledby="getting-started-heading">
+    <div class="section-intro">
+      <span class="section-kicker">Getting started</span>
+      <h2 id="getting-started-heading">Before your first scan</h2>
+      <p>Three things that help you get a useful result the first time.</p>
+    </div>
+    <ol class="checklist">
+      <li><strong>Use a repository you are authorised to review.</strong><span>Connect it with GitHub or paste its URL in the workspace.</span></li>
+      <li><strong>Let the scan finish, then start with the highest-severity findings.</strong><span>Each finding shows where it was detected and why it may matter.</span></li>
+      <li><strong>Review before you change anything.</strong><span>Suggested actions are guidance for your team to check — SecureAI findings do not replace engineering judgement.</span></li>
+    </ol>
+
+    <div class="faq" id="faq" aria-labelledby="faq-heading">
+      <h3 id="faq-heading">Common questions</h3>
+      <details>
+        <summary>What does SecureAI check?</summary>
+        <p>SecureAI analyses your repository for AI-related capabilities — for example tools, data access, and actions your AI features appear able to perform — and groups them into findings you can review.</p>
+      </details>
+      <details>
+        <summary>What if a finding looks wrong?</summary>
+        <p>Open the finding to see its source location and evidence, then decide with your team. Marking what you review helps keep the next scan focused on what is still open.</p>
+      </details>
+      <details>
+        <summary>Do I need to fix everything at once?</summary>
+        <p>No. Start with the highest-severity items, check the suggested actions, and work through them in order. You can rescan after changes to see what has improved.</p>
+      </details>
+    </div>
   </section>
 
   <section class="signup-section" id="signup-section">
-    <div class="signup-copy"><span class="section-kicker">START WITH YOUR CODEBASE</span><h2>Build boldly.<br><span>Review risk clearly.</span></h2><p>Bring your repository into SecureAI and start exploring your AI security posture.</p><div class="signup-assurance"><span>✓</span> You stay in control of the decisions</div></div>
-    <div id="auth-mount" class="auth-mount"></div>
-  </section>
-</main>
-<footer class="site-footer"><a class="site-brand" href="#home"><span class="site-brand-mark">S</span><span class="site-brand-name">secureai<span class="site-brand-dot">.</span><small>AI SECURITY POSTURE</small></span></a><span>Security context for teams building with AI.</span><a href="#home">Back to top ↑</a></footer>
-
-<div class="wrap">
-
-  <div class="hero legacy-login-hero">
-    <div class="brand-row"><div class="brand-mark">S</div><div><div class="logo">SECUREAI <span class="brand-beta">PILOT</span></div><div class="brand-caption">AI SECURITY POSTURE</div></div><div class="hero-status"><span class="live-dot"></span> Security workspace</div></div>
-    <h1>Understand your AI risk. <span>Ship with confidence.</span></h1>
-    <p>Discover risky capabilities, review security findings, and prioritize fixes across your AI-enabled codebase.</p>
-  </div>
-
-  <section class="trust-panel legacy-trust-panel" aria-label="SecureAI platform highlights">
-    <div class="trust-panel-top"><span class="eyebrow">AI SECURITY, MADE ACTIONABLE</span><span class="orbit-status"><i></i> Built for teams</span></div>
-    <div class="security-visual" aria-hidden="true">
-      <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
-      <div class="core-shield"><svg viewBox="0 0 64 72" role="presentation"><path d="M32 4 55 13v18c0 16-9 27-23 36C18 58 9 47 9 31V13Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="m21 35 7 7 15-17" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-      <span class="orbit-node node-a">AI</span><span class="orbit-node node-b">✓</span><span class="orbit-node node-c">↗</span>
-    </div>
-    <div class="trust-panel-copy"><h2>Know what to fix.<br><span>Before it becomes a risk.</span></h2><p>Turn code-level signals into a clearer, prioritized view of your AI security posture.</p></div>
-    <div class="feature-row"><div class="feature-icon">⌕</div><div><strong>Discover hidden risks</strong><small>Surface risky capabilities in your codebase</small></div><span class="feature-arrow">↗</span></div>
-    <div class="feature-row"><div class="feature-icon">◎</div><div><strong>Prioritize with context</strong><small>Focus attention on the findings that matter</small></div><span class="feature-arrow">↗</span></div>
-    <div class="trust-footer"><span class="footer-check">✓</span> A clearer path from findings to fixes</div>
-  </section>
-
-  <div id="authCard" class="card">
+    <div class="signup-copy"><span class="section-kicker">Get started</span><h2>Assess your AI security<br><span>posture with confidence.</span></h2><p>Connect a repository to review AI-related capabilities, identify potential risks, and prioritize next steps.</p><div class="signup-assurance"><span>✓</span> Your team retains control over every decision</div></div>
+<div id="authCard" class="card">
     <div class="card-title">Get started</div>
     <label class="sa-field-label" for="email">Work email</label><input id="email" type="email" placeholder="you@company.com" autocomplete="email" />
     <label class="sa-field-label" for="password">Password</label><input id="password" type="password" placeholder="Enter your password" autocomplete="new-password" />
@@ -1312,167 +1305,13 @@ function secureaiLogout(){try{sessionStorage.removeItem('aisc_session')}catch(e)
       <button onclick="signup()">Sign up</button>
       <button class="secondary" onclick="login()">Log in</button>
     </div>
-    <div id="authError" class="error"></div>
+    <div id="authError" class="error" role="alert"></div>
     <input id="apiBase" type="hidden" value="" aria-hidden="true" />
   </div>
-
-  <div id="repoCard" class="card" style="display:none">
-    <div class="card-title">Connect a repository</div>
-    <button class="block" onclick="connectGithub()">Connect with GitHub</button>
-    <div id="githubFallbackNote" class="hint" style="display:none; margin-top:10px; margin-bottom:0;"></div>
-    <div id="githubRepoChooser" style="display:none; margin-top:12px;">
-      <label for="githubRepoSelect" class="hint" style="display:block; margin-bottom:6px;">
-        Choose a repository you authorized
-      </label>
-      <div class="row" style="align-items:stretch;">
-        <select id="githubRepoSelect"
-                style="flex:1; width:100%; padding:11px; border-radius:10px; border:1px solid #ddd; background:#fff;">
-          <option value="">Loading repositories...</option>
-        </select>
-        <button class="secondary"
-                onclick="addSelectedGithubRepo()"
-                style="min-width:120px;">
-          Add repo
-        </button>
-      </div>
-    </div>
-
-    <div id="connectedReposCard" style="display:none; margin-top:16px;">
-      <div class="card-title" style="font-size:15px; margin-bottom:8px;">
-        Your connected repositories
-      </div>
-      <div id="connectedReposList"></div>
-    </div>
-
-    <div class="or-sep">or paste a repo URL</div>
-    <input id="repoUrl" placeholder="https://github.com/your-org/your-repo.git" />
-    <button class="secondary block" onclick="addAndScan()">Connect &amp; scan</button>
-    <button class="secondary block" onclick="rescan()" id="rescanBtn" style="display:none; margin-top:8px;">Rescan repository</button>
-    <button class="secondary block" onclick="downloadReport()" id="reportBtn" style="display:none; margin-top:8px;">Download Safety Report (PDF)</button>
-    <div id="scanStatusBanner" class="status-banner" style="display:none"></div>
-  </div>
-
-  <div id="improveBanner" class="improve-banner" style="display:none"></div>
-
-  <div id="regressionCard" class="card" style="display:none"></div>
-
-  <!-- Domain score summary -->
-<div id="domainScoresCard" class="domain-score-grid" style="display:none">
-
-  <div class="card domain-score-card">
-    <div class="domain-score-title">AI Safety</div>
-    <div class="domain-score-description">
-      AI-specific risks and AI-controlled consequential actions.
-    </div>
-    <div class="domain-score-number" id="aiSafetyScore">--</div>
-    <div class="domain-score-label" id="aiSafetyLabel">--</div>
-    <div class="domain-score-counts" id="aiSafetyCounts"></div>
-  </div>
-
-  <div class="card domain-score-card">
-    <div class="domain-score-title">Project Security</div>
-    <div class="domain-score-description">
-      Application and infrastructure security risks.
-    </div>
-    <div class="domain-score-number" id="projectSecurityScore">--</div>
-    <div class="domain-score-label" id="projectSecurityLabel">--</div>
-    <div class="domain-score-counts" id="projectSecurityCounts"></div>
-  </div>
-
-  <div class="card domain-score-card">
-    <div class="domain-score-title">Overall</div>
-    <div class="domain-score-description">
-      Combined scored findings across both domains.
-    </div>
-    <div class="domain-score-number" id="overallDomainScore">--</div>
-    <div class="domain-score-label" id="overallDomainLabel">--</div>
-    <div class="domain-score-counts" id="overallDomainCounts"></div>
-  </div>
-
-</div>
-<!-- Score hero -->
-  <div id="scoreCard" class="card score-card" style="display:none">
-    <div class="score-ring" id="scoreRing">
-      <div class="score-ring-inner">
-        <div class="score-num" id="scoreNum">--</div>
-        <div class="score-max">/ 100</div>
-      </div>
-    </div>
-    <div class="risk-label" id="scoreLabel">--</div>
-    <div class="counts-row" id="scoreCounts"></div>
-    <div class="main-concern-line" id="mainConcern" style="display:none"></div>
-    <div class="score-footnote">Heuristic score based on detected and scored findings across AI Safety and Project Security — not a percentage of how secure your code is.</div>
-    <div class="score-footnote" id="unscoredNote" style="display:none"></div>
-  </div>
-
-  <!-- What your AI can do -->
-  <div id="capabilitiesCard" class="card" style="display:none">
-    <div class="card-title">What your AI can do</div>
-    <div class="capability-grid" id="capabilityGrid"></div>
-  </div>
-
-  <!-- Top risks -->
-  <div id="topRisksCard" class="card" style="display:none">
-    <div class="card-title">Top risks</div>
-    <div id="topRisksList"></div>
-  </div>
-
-  <!-- Fix My Score -->
-  <div id="fixCard" class="card fix-score-card" style="display:none">
-    <div class="card-title">Fix my score</div>
-    <div class="fix-list" id="fixList"></div>
-    <div class="potential-line">Potential score: <span class="points-big" id="potentialScore">--</span></div>
-    <div class="hint" style="margin-top:8px; margin-bottom:0;">Preview-only estimate — review each suggested patch below before applying.</div>
-  </div>
-
-  <!-- Capability graph / aha moment -->
-  <div id="graphCard" class="card" style="display:none">
-    <div class="card-title">How your AI's capabilities connect</div>
-    <div id="graphList"></div>
-  </div>
-
-  <!-- All findings -->
-  <div id="findingsCard" class="card" style="display:none">
-    <div id="findingFilters" class="finding-filter-bar">
-
-    <button type="button"
-            class="finding-filter-btn active"
-            data-finding-filter="all"
-            onclick="setFindingFilter('all')">
-      All
-    </button>
-
-    <button type="button"
-            class="finding-filter-btn"
-            data-finding-filter="AI_SAFETY"
-            onclick="setFindingFilter('AI_SAFETY')">
-      AI Safety
-    </button>
-
-    <button type="button"
-            class="finding-filter-btn"
-            data-finding-filter="PROJECT_SECURITY"
-            onclick="setFindingFilter('PROJECT_SECURITY')">
-      Project Security
-    </button>
-
-    <button type="button"
-            class="finding-filter-btn"
-            data-finding-filter="LEADS"
-            onclick="setFindingFilter('LEADS')">
-      Potential Leads
-    </button>
-
-  </div>
-
-  <div id="findingSummary" class="finding-summary"></div>
-  <details class="all-findings">
-      <summary id="allFindingsSummary">All findings</summary>
-      <div id="findingsList" style="margin-top:14px;"></div>
-    </details>
-  </div>
-
-</div>
+    <div id="auth-mount" class="auth-mount"></div>
+  </section>
+</main>
+<footer class="site-footer"><a class="site-brand" href="#home"><span class="site-brand-mark">S</span><span class="site-brand-name">secureai<span class="site-brand-dot">.</span><small>AI SECURITY POSTURE</small></span></a><span>Security visibility for AI-enabled applications.</span><span class="site-footer-links"><a href="#platform">Platform</a><a href="#how-it-works">How it works</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="#home">Back to top</a></span></footer>
 
 <script>
 let token = null, orgId = null, repoId = null, scanId = null;
@@ -1651,7 +1490,6 @@ async function connectGithub() {
   }
 }
 
-
 async function loadGithubRepos() {
   const chooser = document.getElementById('githubRepoChooser');
   const select = document.getElementById('githubRepoSelect');
@@ -1728,48 +1566,6 @@ async function loadConnectedRepos() {
   } catch (e) {
     card.style.display = 'none';
   }
-}
-
-async function addSelectedGithubRepo() {
-  const select = document.getElementById('githubRepoSelect');
-
-  if (!select.value) {
-    setScanStatus('Select a repository first.', false);
-    return;
-  }
-
-  const option = select.options[select.selectedIndex];
-  const repoName = option.textContent.replace(/ \(private\)| \(public\)$/, '');
-
-  setScanStatus('Adding repository...', true);
-
-  const r = await fetch(api() + '/repositories', {
-    method: 'POST',
-    headers: headers(),
-    body: JSON.stringify({
-      repo_url: select.value,
-      repo_name: repoName,
-      provider: 'github'
-    })
-  });
-
-  if (!r.ok) {
-    const e = await r.json().catch(() => ({}));
-    setScanStatus(e.detail || 'Failed to add repository.', false);
-    return;
-  }
-
-  const repo = await r.json();
-
-  repoId = repo.id;
-  document.getElementById('repoUrl').value = repo.repo_url;
-  document.getElementById('rescanBtn').style.display = 'block';
-  document.getElementById('reportBtn').style.display = 'none';
-
-  await loadConnectedRepos();
-
-  setScanStatus('Repository added. Starting scan...', true);
-  await runScan();
 }
 
 async function scanManagedRepo(id) {
@@ -1849,18 +1645,6 @@ function setScanStatus(text, spinning) {
   const banner = document.getElementById('scanStatusBanner');
   banner.style.display = text ? 'flex' : 'none';
   banner.innerHTML = (spinning ? '<div class="spinner"></div>' : '') + '<span>' + esc(text) + '</span>';
-}
-
-async function addAndScan() {
-  setScanStatus('Connecting repository...', true);
-  const repoUrl = document.getElementById('repoUrl').value;
-  let r = await fetch(api() + '/repositories', { method: 'POST', headers: headers(), body: JSON.stringify({ repo_url: repoUrl }) });
-  if (!r.ok) { setScanStatus('Failed to add repository.', false); return; }
-  const repo = await r.json();
-  repoId = repo.id;
-  document.getElementById('rescanBtn').style.display = 'block';
-    document.getElementById('reportBtn').style.display = 'none';
-  await runScan();
 }
 
 async function rescan() {
@@ -2501,5 +2285,6 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
+<script src="motion.js" defer></script>
 </body>
 </html>
