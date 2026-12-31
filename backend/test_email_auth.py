@@ -83,7 +83,7 @@ def test_expired_token_rejected(client):
     from app.database import SessionLocal
     with SessionLocal() as db:
         row = db.query(models.EmailToken).first()
-        row.expires_at = dt.datetime.now(dt.UTC) - dt.timedelta(minutes=1)
+        row.expires_at = dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=1)
         db.commit()
     assert client.post("/auth/verify-email", json={"token": tok}).status_code == 400
 
@@ -108,7 +108,7 @@ def test_resend_verification_has_cooldown_and_new_link_replaces_old(client):
     from app.database import SessionLocal
     with SessionLocal() as db:
         for row in db.query(models.EmailToken).all():
-            row.created_at = dt.datetime.now(dt.UTC) - dt.timedelta(minutes=5)
+            row.created_at = dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=5)
         db.commit()
     assert client.post("/auth/resend-verification", headers=h).status_code == 200
     assert len(client.outbox) == 2

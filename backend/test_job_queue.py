@@ -189,7 +189,7 @@ def test_stale_queued_scans_stop_blocking_the_org(env, monkeypatch):
     monkeypatch.setenv("MAX_CONCURRENT_SCANS_PER_ORG", "1")
     with SessionLocal() as db:
         db.add(models.Scan(repository_id=rid, status="queued",
-                           started_at=dt.datetime.now(dt.UTC) - dt.timedelta(hours=2)))
+                           started_at=dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=2)))
         db.commit()
     assert c.post(f"/repositories/{rid}/scan?async=true", headers=h).status_code == 202
 

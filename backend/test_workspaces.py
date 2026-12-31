@@ -214,7 +214,7 @@ def test_expired_invitations_are_not_offered(two):
     from app.database import SessionLocal
     with SessionLocal() as db:
         row = db.query(models.Invitation).first()
-        row.expires_at = dt.datetime.now(dt.UTC) - dt.timedelta(minutes=1)
+        row.expires_at = dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=1)
         db.commit()
     assert client.get("/team/my-invitations", headers=H(b)).json()["invitations"] == []
     inv = client.post("/team/invitations/accept-existing", json={"token": raw}, headers=H(b))

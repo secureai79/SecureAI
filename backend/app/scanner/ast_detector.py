@@ -39,6 +39,8 @@ from platform import node
 import re
 from dataclasses import dataclass, field
 
+from .detectors import _is_internal_plumbing
+
 AI_CLIENT_CONSTRUCTORS = {
     "OpenAI": "OpenAI", "AsyncOpenAI": "OpenAI",
     "Anthropic": "Anthropic", "AsyncAnthropic": "Anthropic",
@@ -141,6 +143,28 @@ def _chain_str(node: ast.AST) -> str:
         cur = cur.value
     if isinstance(cur, ast.Name):
         parts.append(cur.id)
+    return ".".join(reversed(parts))
+
+
+def _chain_str_with_receiver(node: ast.AST) -> str:
+    """Like _chain_str, but also names a call-result receiver.
+
+    `subprocess.Popen(...).terminate()` becomes 'subprocess.Popen.terminate'
+    rather than a bare 'terminate'. Used only for internal-plumbing context
+    checks, not for rule matching, so that e.g. `stripe.Refund.create().x()`
+    is still matched by its own final method.
+    """
+    parts = []
+    cur = node
+    while isinstance(cur, ast.Attribute):
+        parts.append(cur.attr)
+        cur = cur.value
+    if isinstance(cur, ast.Name):
+        parts.append(cur.id)
+    elif isinstance(cur, ast.Call):
+        inner = _chain_str_with_receiver(cur.func)
+        if inner:
+            parts.append(inner)
     return ".".join(reversed(parts))
 
 
@@ -381,7 +405,12 @@ class _FunctionTaintVisitor(ast.NodeVisitor):
         if chain:
             for pattern, category, operation in DANGEROUS_CHAIN_RULES:
                 if pattern.search(chain):
-                    self.dangerous_calls.append((node, category, operation, chain))
+                    # Internal data-structure/transport plumbing is not an
+                    # AI-controlled capability (buffer.push, websocket.send,
+                    # Popen.terminate, self.chat.send, ...).
+                    plumbing_chain = _chain_str_with_receiver(node.func)
+                    if not _is_internal_plumbing(operation, plumbing_chain):
+                        self.dangerous_calls.append((node, category, operation, chain))
                     break
         self.generic_visit(node)
 

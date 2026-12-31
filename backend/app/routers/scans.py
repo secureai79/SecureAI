@@ -1,9 +1,10 @@
 import datetime as dt
 import re
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
 from pydantic import BaseModel
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from .. import models, schemas, auth
@@ -25,6 +26,62 @@ def _get_owned_scan(scan_id: str, db: Session, user: models.User) -> models.Scan
     return scan
 
 
+@router.get("/scans", response_model=list[schemas.ScanSummaryOut])
+def list_scans(
+    limit: int = Query(50, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+    db: Session = Depends(get_db),
+    user: models.User = Depends(auth.get_current_user),
+):
+    """Workspace-wide scan history in one request, newest first.
+
+    The history page previously rebuilt this by fetching every repository and
+    then every scan and then every finding set (N+1 requests, capped at 20
+    scans). Counting open scored findings here keeps it fast and consistent
+    across devices.
+    """
+    rows = (
+        db.query(models.Scan, models.Repository)
+        .join(models.Repository, models.Scan.repository_id == models.Repository.id)
+        .filter(models.Repository.organization_id == user.organization_id)
+        .order_by(models.Scan.started_at.desc(), models.Scan.id.desc())
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+    ids = [scan.id for scan, _ in rows]
+    open_counts = {}
+    high_counts = {}
+    if ids:
+        base = db.query(models.Finding.scan_id, func.count(models.Finding.id)).filter(
+            models.Finding.scan_id.in_(ids),
+            models.Finding.scored.is_(True),
+            models.Finding.status != "resolved",
+        )
+        open_counts = dict(base.group_by(models.Finding.scan_id).all())
+        high_counts = dict(
+            base.filter(models.Finding.severity.in_(["CRITICAL", "HIGH"]))
+            .group_by(models.Finding.scan_id)
+            .all()
+        )
+    return [
+        schemas.ScanSummaryOut(
+            id=scan.id,
+            repository_id=repo.id,
+            repo_name=repo.repo_name,
+            repo_url=repo.repo_url,
+            status=scan.status,
+            started_at=scan.started_at,
+            finished_at=scan.finished_at,
+            score=scan.score,
+            error=scan.error,
+            findings=int(open_counts.get(scan.id, 0)),
+            high=int(high_counts.get(scan.id, 0)),
+        )
+        for scan, repo in rows
+    ]
+
+
 @router.get("/scans/{scan_id}", response_model=schemas.ScanOut)
 def get_scan(scan_id: str, db: Session = Depends(get_db), user: models.User = Depends(auth.get_current_user)):
     return _get_owned_scan(scan_id, db, user)
@@ -38,7 +95,7 @@ def cancel_scan(scan_id: str, db: Session = Depends(get_db), user: models.User =
         raise HTTPException(status_code=409, detail=f"Only queued scans can be cancelled (this one is {scan.status}).")
     scan.status = "failed"
     scan.error = "Cancelled by user."
-    scan.finished_at = dt.datetime.now(dt.UTC)
+    scan.finished_at = dt.datetime.now(dt.timezone.utc)
     db.commit()
     return {"cancelled": True, "scan_id": scan.id}
 

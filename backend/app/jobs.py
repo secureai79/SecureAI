@@ -43,7 +43,7 @@ def _int(name: str, default: int) -> int:
 
 
 def _now() -> dt.datetime:
-    return dt.datetime.now(dt.UTC)
+    return dt.datetime.now(dt.timezone.utc)
 
 
 def _fail(db: Session, scan: models.Scan, message: str) -> None:

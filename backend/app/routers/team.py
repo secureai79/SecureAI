@@ -23,11 +23,11 @@ BAD_LINK = "This invitation link is invalid or has expired."
 
 
 def _now() -> dt.datetime:
-    return dt.datetime.now(dt.UTC)
+    return dt.datetime.now(dt.timezone.utc)
 
 
 def _aware(value: dt.datetime) -> dt.datetime:
-    return value if value.tzinfo else value.replace(tzinfo=dt.UTC)
+    return value if value.tzinfo else value.replace(tzinfo=dt.timezone.utc)
 
 
 def _digest(raw: str) -> str:

@@ -199,6 +199,7 @@ def detect_dangerous_functions(text: str) -> list[dict]:
         name = m.group("name")
         obj = (m.group("object") or "").lower()
         lname = name.lower()
+        chain = f"{obj}.{lname}" if obj else lname
 
         for keyword, (category, label) in DANGEROUS_FUNCTIONS.items():
             exact_match = lname == keyword
@@ -220,10 +221,15 @@ def detect_dangerous_functions(text: str) -> list[dict]:
                 continue
 
             if not exact_match and not custom_capability_name:
-
                 continue
 
-                        # Ambiguous operation names require stronger object context.
+            # Internal data-structure / transport plumbing is not an
+            # AI-controlled capability (e.g. buffer.push, websocket.send,
+            # Popen.terminate, self.chat.send).
+            if _is_internal_plumbing(keyword, chain):
+                continue
+
+            # Ambiguous operation names require stronger object context.
             if exact_match and keyword in {"push", "merge", "deploy", "terminate"}:
                 infrastructure_objects = {
                     "ec2", "ec2_client", "ecs", "eks", "k8s",
@@ -380,7 +386,14 @@ def nearby_has_limit_guard(text: str, line: int, window: int = 8) -> bool:
 
 # Internal plumbing detection - reduces false positives for AI capability detection
 _PUSH_TARGET_RE = re.compile(r"(git|repo|remote|origin|branch|hub|registry|docker|image|commit|release)", re.IGNORECASE)
-_TRANSPORT_ROOT_RE = re.compile(r"(websocket|_ws\b|\bws\b|connection|socket|stream|super)", re.IGNORECASE)
+_TRANSPORT_ROOT_RE = re.compile(
+    r"(websocket|_ws\b|\bws\b|connection|socket|stream|channel|pipe|super|emitter|event_bus)",
+    re.IGNORECASE,
+)
+_PROCESS_HANDLE_RE = re.compile(
+    r"(?i)(?:^|[._])(?:proc|process|_process|popen|child|subprocess|worker|task)(?:[._][a-z0-9_]+)?$"
+)
+
 
 def _is_internal_plumbing(operation: str, chain: str) -> bool:
     """Determine if an operation is internal data-structure/transport, not AI-controlled.
@@ -392,18 +405,18 @@ def _is_internal_plumbing(operation: str, chain: str) -> bool:
     - own-method / graph-routing Send() / LLM chat.send are not messaging a person.
     """
     root = chain.rsplit(".", 1)[0] if "." in chain else ""
+    last = chain.rsplit(".", 1)[-1] if chain else ""
 
     if operation == "terminate":
-        return bool(re.search(r"(?i)(?:^|[._])(?:proc|process|_process|popen|child|subprocess|worker)$", root))
+        return bool(_PROCESS_HANDLE_RE.search(root))
 
-    if operation == "send" and (root in ("self", "cls") or chain == "Send" or root.endswith(".chat")):
-        return True  # own-method / graph-routing Send() / LLM chat.send are not messaging a person
+    if operation == "send":
+        if root in ("self", "cls") or last == "Send" or root.endswith(".chat") or root == "chat":
+            return True  # own-method / graph-routing Send() / LLM chat.send are not messaging a person
+        return bool(_TRANSPORT_ROOT_RE.search(root)) or root.startswith("super")
 
     if operation == "push":
         return not _PUSH_TARGET_RE.search(root)
-
-    if operation == "send":
-        return bool(_TRANSPORT_ROOT_RE.search(root)) or root.startswith("super")
 
     return False
 

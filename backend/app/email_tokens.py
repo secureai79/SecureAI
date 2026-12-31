@@ -20,7 +20,7 @@ RESET = "reset_password"
 
 
 def _now() -> dt.datetime:
-    return dt.datetime.now(dt.UTC)
+    return dt.datetime.now(dt.timezone.utc)
 
 
 def _digest(raw: str) -> str:
@@ -58,7 +58,7 @@ def consume(db: Session, raw: str, purpose: str) -> Optional[models.User]:
     if row is None:
         return None
     now = _now()
-    expires = row.expires_at if row.expires_at.tzinfo else row.expires_at.replace(tzinfo=dt.UTC)
+    expires = row.expires_at if row.expires_at.tzinfo else row.expires_at.replace(tzinfo=dt.timezone.utc)
     if row.used_at is not None or expires <= now:
         return None
     won = db.execute(
@@ -92,7 +92,7 @@ def issued_since(db: Session, user: models.User, purpose: str, since: dt.datetim
     ).order_by(models.EmailToken.created_at.desc()).all()
     out = []
     for (created,) in rows:
-        out.append(created if created.tzinfo else created.replace(tzinfo=dt.UTC))
+        out.append(created if created.tzinfo else created.replace(tzinfo=dt.timezone.utc))
     return out
 
 

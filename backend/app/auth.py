@@ -70,14 +70,14 @@ def is_locked(user: models.User) -> bool:
     if until is None:
         return False
     if until.tzinfo is None:
-        until = until.replace(tzinfo=dt.UTC)
-    return until > dt.datetime.now(dt.UTC)
+        until = until.replace(tzinfo=dt.timezone.utc)
+    return until > dt.datetime.now(dt.timezone.utc)
 
 
 def register_failed_login(user: models.User) -> None:
     user.failed_login_count = int(user.failed_login_count or 0) + 1
     if user.failed_login_count >= LOCKOUT_THRESHOLD:
-        user.locked_until = dt.datetime.now(dt.UTC) + dt.timedelta(minutes=LOCKOUT_MINUTES)
+        user.locked_until = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=LOCKOUT_MINUTES)
         user.failed_login_count = 0
 
 
@@ -100,7 +100,7 @@ def validate_password(password: str) -> None:
 
 
 def create_access_token(user_id: str, organization_id: str, token_version: int = 0) -> str:
-    now = dt.datetime.now(dt.UTC)
+    now = dt.datetime.now(dt.timezone.utc)
     payload = {
         "sub": user_id,
         "org": organization_id,

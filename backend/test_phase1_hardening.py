@@ -103,7 +103,7 @@ def test_stale_processing_scans_are_expired_not_counted(client, monkeypatch):
     repo_id = _repo(client, h)
     monkeypatch.setenv("MAX_CONCURRENT_SCANS_PER_ORG", "1")
     with SessionLocal() as db:
-        db.add(models.Scan(repository_id=repo_id, status="processing", started_at=dt.datetime.now(dt.UTC) - dt.timedelta(hours=2)))
+        db.add(models.Scan(repository_id=repo_id, status="processing", started_at=dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=2)))
         db.commit()
     r = client.post(f"/repositories/{repo_id}/scan", headers=h)
     assert r.status_code != 429

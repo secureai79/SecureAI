@@ -75,7 +75,7 @@ def _save_state(
     state: str,
     github_account_login: Optional[str] = None,
 ):
-    now = dt.datetime.now(dt.UTC)
+    now = dt.datetime.now(dt.timezone.utc)
 
     # Remove stale states for this organization.
     db.query(models.OAuthState).filter(
@@ -98,8 +98,8 @@ def _consume_state(db: Session, state: str) -> models.OAuthState:
     if not state or len(state) > 256:
         raise HTTPException(status_code=400, detail="Invalid or expired OAuth state")
     record = db.query(models.OAuthState).filter(models.OAuthState.state_hash == _hash_state(state)).first()
-    now = dt.datetime.now(dt.UTC)
-    expires = record.expires_at.replace(tzinfo=dt.UTC) if record and record.expires_at and record.expires_at.tzinfo is None else (record.expires_at if record else None)
+    now = dt.datetime.now(dt.timezone.utc)
+    expires = record.expires_at.replace(tzinfo=dt.timezone.utc) if record and record.expires_at and record.expires_at.tzinfo is None else (record.expires_at if record else None)
     if not record or record.used_at is not None or expires < now:
         raise HTTPException(status_code=400, detail="Invalid or expired OAuth state")
     record.used_at = now
@@ -127,10 +127,10 @@ def _get_pending_app_state(
             detail="Invalid or expired OAuth state",
         )
 
-    now = dt.datetime.now(dt.UTC)
+    now = dt.datetime.now(dt.timezone.utc)
     expires = record.expires_at
     if expires and expires.tzinfo is None:
-        expires = expires.replace(tzinfo=dt.UTC)
+        expires = expires.replace(tzinfo=dt.timezone.utc)
 
     if record.used_at is not None or not expires or expires < now:
         raise HTTPException(
@@ -148,7 +148,7 @@ def _get_pending_app_state(
 def _github_app_jwt() -> str:
     if not GITHUB_APP_ID or not GITHUB_APP_PRIVATE_KEY:
         raise HTTPException(status_code=501, detail="GitHub App is not configured")
-    now = int(dt.datetime.now(dt.UTC).timestamp())
+    now = int(dt.datetime.now(dt.timezone.utc).timestamp())
     return jwt.encode({"iat": now - 60, "exp": now + 540, "iss": GITHUB_APP_ID}, GITHUB_APP_PRIVATE_KEY, algorithm="RS256")
 
 
@@ -341,7 +341,7 @@ def github_app_callback(
 
 
     # Atomically consume the state only if it is still unused and unexpired.
-    now = dt.datetime.now(dt.UTC)
+    now = dt.datetime.now(dt.timezone.utc)
     updated = (
         db.query(models.OAuthState)
         .filter(

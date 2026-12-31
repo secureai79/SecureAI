@@ -34,7 +34,7 @@ def _send_verification(db: Session, user: models.User) -> bool:
 
 def _throttled(db: Session, user: models.User, purpose: str, cooldown: int, per_hour: int) -> int:
     """Seconds the caller must wait before another e-mail of this kind, or 0 if allowed."""
-    now = dt.datetime.now(dt.UTC)
+    now = dt.datetime.now(dt.timezone.utc)
     recent = tokens.issued_since(db, user, purpose, now - dt.timedelta(hours=1))
     if recent and cooldown > 0:
         wait = cooldown - (now - recent[0]).total_seconds()
@@ -255,7 +255,7 @@ def verify_email(body: schemas.VerifyEmailRequest, request: Request, db: Session
     if user is None:
         raise HTTPException(status_code=400, detail="This link is invalid or has expired.")
     if user.email_verified_at is None:
-        user.email_verified_at = dt.datetime.now(dt.UTC)
+        user.email_verified_at = dt.datetime.now(dt.timezone.utc)
         db.commit()
     audit.record(db, request, "auth.email_verified", user_id=user.id, organization_id=user.organization_id)
     return {"verified": True, "detail": "Your email is confirmed."}
@@ -294,7 +294,7 @@ def reset_password(body: schemas.ResetPasswordRequest, request: Request, db: Ses
     auth.revoke_all_tokens(user)            # every signed-in device is logged out
     auth.register_successful_login(user)   # clears any lockout
     if user.email_verified_at is None:     # they just proved they control the inbox
-        user.email_verified_at = dt.datetime.now(dt.UTC)
+        user.email_verified_at = dt.datetime.now(dt.timezone.utc)
     tokens.retire_all(db, user, tokens.RESET)
     db.commit()
     audit.record(db, request, "auth.password_reset", user_id=user.id, organization_id=user.organization_id)

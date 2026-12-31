@@ -351,8 +351,8 @@ def _persist_scan_result(db: Session, repository: models.Repository, scan: model
     scan.status = "completed"
     scan.score = score_result["score"]
     scan.coverage = _coverage_json(result.get("stats") or {})
-    scan.finished_at = dt.datetime.now(dt.UTC)
-    repository.last_scanned_at = dt.datetime.now(dt.UTC)
+    scan.finished_at = dt.datetime.now(dt.timezone.utc)
+    repository.last_scanned_at = dt.datetime.now(dt.timezone.utc)
     db.commit()
     db.refresh(scan)
     return scan
@@ -383,13 +383,13 @@ def _execute_scan(db: Session, repository: models.Repository, scan: models.Scan,
             getattr(e, "stderr", None) if isinstance(getattr(e, "stderr", None), str) else None,
             timed_out=isinstance(e, subprocess.TimeoutExpired),
         ))
-        scan.finished_at = dt.datetime.now(dt.UTC)
+        scan.finished_at = dt.datetime.now(dt.timezone.utc)
         db.commit()
         return scan
     except Exception as e:
         scan.status = "failed"
         scan.error = sanitize_error(str(e))
-        scan.finished_at = dt.datetime.now(dt.UTC)
+        scan.finished_at = dt.datetime.now(dt.timezone.utc)
         db.commit()
         return scan
     finally:
@@ -470,7 +470,7 @@ def run_scan_isolated(db: Session, repository: models.Repository, local_path: Op
     def fail(message: str) -> models.Scan:
         scan.status = "failed"
         scan.error = sanitize_error(message)
-        scan.finished_at = dt.datetime.now(dt.UTC)
+        scan.finished_at = dt.datetime.now(dt.timezone.utc)
         db.commit()
         return scan
 

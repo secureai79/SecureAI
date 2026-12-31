@@ -136,6 +136,21 @@ class ScanOut(BaseModel):
         return value
 
 
+class ScanSummaryOut(BaseModel):
+    """One row in the workspace scan history (joined with repository + open finding counts)."""
+    id: str
+    repository_id: str
+    repo_name: str
+    repo_url: str
+    status: str
+    started_at: dt.datetime
+    finished_at: Optional[datetime] = None
+    score: Optional[int] = None
+    error: Optional[str] = None
+    findings: int = 0
+    high: int = 0
+
+
 class FindingOut(BaseModel):
     id: str
     scan_id: str

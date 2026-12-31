@@ -45,19 +45,19 @@ def _org_scans(db: Session, org_id: str):
 def expire_stale_scans(db: Session, org_id: str) -> None:
     """Mark scans stuck in 'processing' (crashed worker) as failed so they stop counting."""
     timeout = _int("SCAN_WORKER_TIMEOUT_SECONDS", 780)
-    now = dt.datetime.now(dt.UTC)
+    now = dt.datetime.now(dt.timezone.utc)
     run_cutoff = now - dt.timedelta(seconds=timeout * 2 + 30)
     queue_cutoff = now - dt.timedelta(seconds=_int("MAX_QUEUE_WAIT_SECONDS", 1800))
     changed = False
     for scan in _org_scans(db, org_id).filter(models.Scan.status.in_(("processing", "queued"))).all():
         started = scan.started_at
         if started is not None and started.tzinfo is None:
-            started = started.replace(tzinfo=dt.UTC)
+            started = started.replace(tzinfo=dt.timezone.utc)
         cutoff = queue_cutoff if scan.status == "queued" else run_cutoff
         if started is not None and started < cutoff:
             scan.status = "failed"
             scan.error = "Scan did not finish and was closed automatically."
-            scan.finished_at = dt.datetime.now(dt.UTC)
+            scan.finished_at = dt.datetime.now(dt.timezone.utc)
             changed = True
     if changed:
         db.commit()
@@ -72,7 +72,7 @@ def check_scan_quota(db: Session, org_id: str) -> None:
             detail="A scan is already running for this organization. Wait for it to finish.",
             headers={"Retry-After": "30"},
         )
-    since = dt.datetime.now(dt.UTC) - dt.timedelta(hours=24)
+    since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=24)
     today = _org_scans(db, org_id).filter(models.Scan.started_at >= since).count()
     if today >= _int("DAILY_SCANS_PER_ORG", 50):
         raise HTTPException(

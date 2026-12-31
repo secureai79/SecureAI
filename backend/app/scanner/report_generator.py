@@ -166,7 +166,7 @@ def build_scan_report_pdf(repository, scan, findings, score_result, regression=N
     score = score_result.get("score", scan.score)
     label = _risk_label_for_score(score_result.get("label", "UNKNOWN"))
     counts = score_result.get("counts", {})
-    completed_at = scan.finished_at or dt.datetime.now(dt.UTC)
+    completed_at = scan.finished_at or dt.datetime.now(dt.timezone.utc)
 
     open_scored = [f for f in findings if f.scored and f.status != "resolved"]
     unscored = [f for f in findings if not f.scored]

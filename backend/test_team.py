@@ -88,7 +88,7 @@ def test_invitation_links_are_single_use_expire_and_can_be_revoked(client):
     from app.database import SessionLocal
     with SessionLocal() as db:
         row = db.query(models.Invitation).filter(models.Invitation.email == "c@acme.com").first()
-        row.expires_at = dt.datetime.now(dt.UTC) - dt.timedelta(minutes=1)
+        row.expires_at = dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=1)
         db.commit()
     assert client.post("/team/invitations/accept", json={"token": raw2, "password": PW}).status_code == 400       # expired
     assert client.post("/team/invitations/preview", json={"token": "x" * 43}).status_code == 400

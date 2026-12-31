@@ -86,7 +86,7 @@ def _daily_limit() -> int:
 def _spend_budget(org_id: Optional[str]) -> None:
     """Cap model calls per organisation per UTC day (per process; use a shared store if you
     run several API instances)."""
-    key = (org_id or "anonymous", dt.datetime.now(dt.UTC).strftime("%Y-%m-%d"))
+    key = (org_id or "anonymous", dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"))
     with _BUDGET_LOCK:
         for stale in [k for k in _BUDGET if k[1] != key[1]]:
             _BUDGET.pop(stale, None)

@@ -209,7 +209,7 @@ def cleanup_expired_scan_data(db=None) -> int:
     session = db or SessionLocal()
 
     try:
-        cutoff = dt.datetime.now(dt.UTC) - dt.timedelta(
+        cutoff = dt.datetime.now(dt.timezone.utc) - dt.timedelta(
             days=retention_days()
         )
 

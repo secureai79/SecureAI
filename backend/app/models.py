@@ -17,7 +17,7 @@ class Organization(Base):
     __tablename__ = "organizations"
     id = Column(String, primary_key=True, default=lambda: gen_id("org"))
     name = Column(String, nullable=False)
-    created_at = Column(DateTime(timezone=True), default=lambda: dt.datetime.now(dt.UTC))
+    created_at = Column(DateTime(timezone=True), default=lambda: dt.datetime.now(dt.timezone.utc))
     # Scan/size limits scale with the plan (see app/limits.py). Everyone is on "pilot" until billing exists.
     plan = Column(String, nullable=True, default="pilot")
 
@@ -36,7 +36,7 @@ class User(Base):
     email = Column(String, unique=True, nullable=False, index=True)
     hashed_password = Column(String, nullable=False)
     role = Column(String, default="owner")
-    created_at = Column(DateTime(timezone=True), default=lambda: dt.datetime.now(dt.UTC))
+    created_at = Column(DateTime(timezone=True), default=lambda: dt.datetime.now(dt.timezone.utc))
     token_version = Column(Integer, nullable=False, default=0)
     failed_login_count = Column(Integer, nullable=False, default=0)
     locked_until = Column(DateTime(timezone=True), nullable=True)
@@ -70,7 +70,7 @@ class EmailToken(Base):
     user_id = Column(String, ForeignKey("users.id"), nullable=False, index=True)
     purpose = Column(String, nullable=False, index=True)  # verify_email | reset_password
     token_hash = Column(String, unique=True, nullable=False, index=True)
-    created_at = Column(DateTime(timezone=True), default=lambda: dt.datetime.now(dt.UTC), index=True)
+    created_at = Column(DateTime(timezone=True), default=lambda: dt.datetime.now(dt.timezone.utc), index=True)
     expires_at = Column(DateTime(timezone=True), nullable=False)
     used_at = Column(DateTime(timezone=True), nullable=True)
 
@@ -89,7 +89,7 @@ class Membership(Base):
     user_id = Column(String, ForeignKey("users.id"), nullable=False, index=True)
     organization_id = Column(String, ForeignKey("organizations.id"), nullable=False, index=True)
     role = Column(String, nullable=False, default="member")        # owner | admin | member
-    created_at = Column(DateTime(timezone=True), default=lambda: dt.datetime.now(dt.UTC))
+    created_at = Column(DateTime(timezone=True), default=lambda: dt.datetime.now(dt.timezone.utc))
 
     user = relationship("User", back_populates="memberships")
     organization = relationship("Organization", back_populates="memberships")
@@ -104,7 +104,7 @@ class Invitation(Base):
     role = Column(String, nullable=False, default="member")        # member | admin
     token_hash = Column(String, unique=True, nullable=False, index=True)
     invited_by = Column(String, nullable=True)                      # user id (no FK: survives removal of the inviter)
-    created_at = Column(DateTime(timezone=True), default=lambda: dt.datetime.now(dt.UTC), index=True)
+    created_at = Column(DateTime(timezone=True), default=lambda: dt.datetime.now(dt.timezone.utc), index=True)
     expires_at = Column(DateTime(timezone=True), nullable=False)
     accepted_at = Column(DateTime(timezone=True), nullable=True)
     revoked_at = Column(DateTime(timezone=True), nullable=True)
@@ -118,7 +118,7 @@ class MfaRecoveryCode(Base):
     id = Column(String, primary_key=True, default=lambda: gen_id("rc"))
     user_id = Column(String, ForeignKey("users.id"), nullable=False, index=True)
     code_hash = Column(String, unique=True, nullable=False, index=True)
-    created_at = Column(DateTime(timezone=True), default=lambda: dt.datetime.now(dt.UTC))
+    created_at = Column(DateTime(timezone=True), default=lambda: dt.datetime.now(dt.timezone.utc))
     used_at = Column(DateTime(timezone=True), nullable=True)
 
     user = relationship("User", back_populates="recovery_codes")
@@ -142,7 +142,7 @@ class Scan(Base):
     id = Column(String, primary_key=True, default=lambda: gen_id("scan"))
     repository_id = Column(String, ForeignKey("repositories.id"))
     status = Column(String, default="processing")  # queued | processing | completed | failed
-    started_at = Column(DateTime(timezone=True), default=lambda: dt.datetime.now(dt.UTC))
+    started_at = Column(DateTime(timezone=True), default=lambda: dt.datetime.now(dt.timezone.utc))
     finished_at = Column(DateTime(timezone=True), nullable=True)
     score = Column(Integer, nullable=True)
     error = Column(Text, nullable=True)
@@ -276,4 +276,4 @@ class AuditEvent(Base):
     action = Column(String, nullable=False, index=True)
     detail = Column(JSON, nullable=True)
     ip = Column(String, nullable=True)
-    created_at = Column(DateTime(timezone=True), default=lambda: dt.datetime.now(dt.UTC), index=True)
+    created_at = Column(DateTime(timezone=True), default=lambda: dt.datetime.now(dt.timezone.utc), index=True)

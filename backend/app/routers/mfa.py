@@ -16,7 +16,7 @@ BAD_CODE = "That code is not valid. Check your authenticator app and try again."
 
 
 def _now() -> dt.datetime:
-    return dt.datetime.now(dt.UTC)
+    return dt.datetime.now(dt.timezone.utc)
 
 
 def _locked_response(user: models.User) -> HTTPException:

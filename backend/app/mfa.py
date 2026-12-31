@@ -109,7 +109,7 @@ def _challenge_key() -> str:
 
 
 def create_challenge(user) -> str:
-    now = dt.datetime.now(dt.UTC)
+    now = dt.datetime.now(dt.timezone.utc)
     return jwt.encode(
         {"sub": user.id, "tv": user.token_version, "pur": "mfa", "iat": now,
          "exp": now + dt.timedelta(minutes=CHALLENGE_MINUTES)},
