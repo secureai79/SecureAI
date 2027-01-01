@@ -28,7 +28,9 @@ _AI_PATHS = (
     (re.compile(r"^/findings/[^/]+/explain$"), "/findings/{id}/explain"),
     (re.compile(r"^/findings/[^/]+/ai-fix$"), "/findings/{id}/ai-fix"),
     (re.compile(r"^/findings/[^/]+/ai-fix/apply$"), "/findings/{id}/ai-fix/apply"),
+    (re.compile(r"^/findings/[^/]+/apply-fix$"), "/findings/{id}/apply-fix"),
     (re.compile(r"^/scans/[^/]+/ai-summary$"), "/scans/{id}/ai-summary"),
+    (re.compile(r"^/scans/[^/]+/report\.pdf$"), "/scans/{id}/report.pdf"),
 )
 
 RULES = {
@@ -56,7 +58,10 @@ RULES = {
     "/findings/{id}/explain": (20, 60),
     "/findings/{id}/ai-fix": (10, 60),
     "/findings/{id}/ai-fix/apply": (10, 60),
+    "/findings/{id}/apply-fix": (10, 60),
     "/scans/{id}/ai-summary": (10, 60),
+    # PDF generation is CPU-heavy and reads every finding for the scan.
+    "/scans/{id}/report.pdf": (10, 60),
 }
 
 
@@ -112,7 +117,7 @@ def reset_rate_limits() -> None:
 
 
 def check_rate_limit(request: Request):
-    if not _enabled() or request.method not in {"POST", "PATCH", "DELETE"}:
+    if not _enabled() or request.method == "OPTIONS":
         return None
     route = normalize_path(request.url.path)
     rule = RULES.get(route)
@@ -126,6 +131,13 @@ def check_rate_limit(request: Request):
     with _LOCK:
         if len(_BUCKETS) > _MAX_BUCKETS:
             _prune(now)
+        if key not in _BUCKETS and len(_BUCKETS) >= _MAX_BUCKETS:
+            # Hard memory cap: drop the oldest bucket rather than growing without bound
+            # when an attacker rotates identities faster than the idle prune can keep up.
+            try:
+                _BUCKETS.pop(next(iter(_BUCKETS)))
+            except StopIteration:
+                pass
         q = _BUCKETS.setdefault(key, collections.deque())
         cutoff = now - window
         while q and q[0] <= cutoff:

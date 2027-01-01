@@ -2,6 +2,7 @@ import datetime as dt
 from typing import Union
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .. import models, schemas, auth, audit
@@ -88,19 +89,26 @@ def signup(body: schemas.SignupRequest, request: Request, db: Session = Depends(
 
     org = models.Organization(name=body.organization_name.strip()[:200])
     db.add(org)
-    db.commit()
-    db.refresh(org)
-
-    user = models.User(
-        organization_id=org.id,
-        email=email,
-        hashed_password=auth.hash_password(body.password),
-        role="owner",
-    )
-    db.add(user)
-    db.flush()
-    db.add(models.Membership(user_id=user.id, organization_id=org.id, role="owner"))
-    db.commit()
+    try:
+        db.flush()
+        user = models.User(
+            organization_id=org.id,
+            email=email,
+            hashed_password=auth.hash_password(body.password),
+            role="owner",
+        )
+        db.add(user)
+        db.flush()
+        db.add(models.Membership(user_id=user.id, organization_id=org.id, role="owner"))
+        db.commit()
+    except IntegrityError:
+        # Two concurrent sign-ups for the same address: keep the workspace and
+        # user atomically created (no orphan org) and answer like the normal path.
+        db.rollback()
+        if private:
+            auth.burn_password_check(body.password)
+            return schemas.SignupPending(detail=SIGNUP_PENDING_MESSAGE)
+        raise HTTPException(status_code=400, detail="Email already registered")
     db.refresh(user)
 
     audit.record(db, request, "auth.signup", user_id=user.id, organization_id=org.id)

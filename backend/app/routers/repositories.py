@@ -30,10 +30,10 @@ def create_repository(
         return existing
     quota.check_repo_quota(db, user.organization_id)
 
-    repo_name = body.repo_name or repo_url.rstrip("/").split("/")[-1].removesuffix(".git")
+    repo_name = (body.repo_name or "").strip()[:200] or repo_url.rstrip("/").split("/")[-1].removesuffix(".git")[:200]
     repo = models.Repository(
         organization_id=user.organization_id,
-        provider=body.provider,
+        provider=(body.provider or "github").strip().lower()[:32] or "github",
         repo_name=repo_name,
         repo_url=repo_url,
     )

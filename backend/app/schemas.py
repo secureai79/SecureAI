@@ -1,17 +1,25 @@
 import datetime as dt
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 class SignupRequest(BaseModel):
-    email: EmailStr
+    email: EmailStr = Field(max_length=254)
     password: str = Field(max_length=1024)
     organization_name: str = Field(min_length=1, max_length=200)
 
+    @field_validator("organization_name")
+    @classmethod
+    def _organization_name_not_blank(cls, value: str) -> str:
+        cleaned = (value or "").strip()
+        if not cleaned:
+            raise ValueError("Workspace name must not be blank")
+        return cleaned
+
 
 class LoginRequest(BaseModel):
-    email: EmailStr
+    email: EmailStr = Field(max_length=254)
     password: str = Field(max_length=1024)
 
 
@@ -27,7 +35,7 @@ class SignupResponse(TokenResponse):
 
 
 class InviteRequest(BaseModel):
-    email: EmailStr
+    email: EmailStr = Field(max_length=254)
     role: str = Field(default="member", pattern="^(member|admin)$")
 
 
@@ -78,7 +86,7 @@ class SignupPending(BaseModel):
 
 
 class ForgotPasswordRequest(BaseModel):
-    email: EmailStr
+    email: EmailStr = Field(max_length=254)
 
 
 class ResetPasswordRequest(BaseModel):
@@ -96,9 +104,9 @@ class ChangePasswordRequest(BaseModel):
 
 
 class RepositoryCreate(BaseModel):
-    repo_url: str
-    repo_name: Optional[str] = None
-    provider: str = "github"
+    repo_url: str = Field(min_length=1, max_length=2048)
+    repo_name: Optional[str] = Field(default=None, max_length=200)
+    provider: str = Field(default="github", min_length=1, max_length=32)
 
 
 class RepositoryOut(BaseModel):
@@ -187,7 +195,7 @@ class FindingOut(BaseModel):
 
 
 class FindingUpdate(BaseModel):
-    status: str  # open | resolved | ignored
+    status: Literal["open", "resolved", "ignored"]
 
 
 class ScoreOut(BaseModel):

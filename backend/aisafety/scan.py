@@ -61,6 +61,39 @@ def _git(root: str, *args: str, **kw):
     return subprocess.run(["git", "-C", root, *args], capture_output=True, **kw)
 
 
+def _safe_extract_tar(tar: tarfile.TarFile, dest: str) -> None:
+    """Extract a git archive without path traversal, links or special files.
+
+    Python 3.12's ``filter="data"`` is not available on Python 3.9/3.10/3.11, so
+    enforce the same rules explicitly and stay compatible with every supported
+    interpreter.
+    """
+    dest_abs = os.path.realpath(dest)
+    for member in tar:
+        if member.isdev() or member.issym() or member.islnk() or member.isfifo():
+            continue
+        name = member.name.replace("\\", "/")
+        if name.startswith("/") or "\x00" in name:
+            raise ScanError("unsafe path in git archive")
+        parts = [p for p in name.split("/") if p not in ("", ".")]
+        if any(p == ".." for p in parts):
+            raise ScanError("unsafe path in git archive")
+        target = os.path.realpath(os.path.join(dest_abs, *parts)) if parts else dest_abs
+        if os.path.commonpath([dest_abs, target]) != dest_abs:
+            raise ScanError("unsafe path in git archive")
+        if member.isdir():
+            os.makedirs(target, exist_ok=True)
+            continue
+        if not member.isfile():
+            continue
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        source = tar.extractfile(member)
+        if source is None:
+            continue
+        with source, open(target, "wb") as out:
+            shutil.copyfileobj(source, out)
+
+
 def scan_git_ref(root: str, ref: str) -> ScanResult:
     """Scan the tree of ``ref`` (e.g. origin/main) without touching the working copy."""
     if not ref or ref.startswith("-") or any(c in ref for c in "\x00\n\r"):
@@ -76,15 +109,20 @@ def scan_git_ref(root: str, ref: str) -> ScanResult:
                         f"and pass a ref such as origin/main.")
     tree = f"{ref}:{prefix}" if prefix else ref
     tmp = tempfile.mkdtemp(prefix="aisafety_base_")
+    proc = None
     try:
         proc = subprocess.Popen(["git", "-C", root, "archive", "--format=tar", tree],
                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         with tarfile.open(fileobj=proc.stdout, mode="r|") as tar:
-            tar.extractall(tmp, filter="data")       # 'data' filter blocks traversal, links, devices
+            _safe_extract_tar(tar, tmp)
         if proc.wait() != 0:
             raise ScanError(f"could not read {ref}: {proc.stderr.read().decode(errors='ignore')[:200]}")
+        proc = None
         return scan_directory(tmp)
     finally:
+        if proc is not None and proc.poll() is None:
+            proc.kill()
+            proc.wait()
         shutil.rmtree(tmp, ignore_errors=True)
 
 

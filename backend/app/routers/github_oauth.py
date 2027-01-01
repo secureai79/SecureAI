@@ -77,10 +77,15 @@ def _save_state(
 ):
     now = dt.datetime.now(dt.timezone.utc)
 
-    # Remove stale states for this organization.
+    # Remove expired and already-used states for this organization so the
+    # table cannot grow forever.
     db.query(models.OAuthState).filter(
         models.OAuthState.organization_id == user.organization_id,
         models.OAuthState.expires_at < now,
+    ).delete(synchronize_session=False)
+    db.query(models.OAuthState).filter(
+        models.OAuthState.organization_id == user.organization_id,
+        models.OAuthState.used_at.isnot(None),
     ).delete(synchronize_session=False)
 
     db.add(models.OAuthState(
@@ -99,11 +104,25 @@ def _consume_state(db: Session, state: str) -> models.OAuthState:
         raise HTTPException(status_code=400, detail="Invalid or expired OAuth state")
     record = db.query(models.OAuthState).filter(models.OAuthState.state_hash == _hash_state(state)).first()
     now = dt.datetime.now(dt.timezone.utc)
-    expires = record.expires_at.replace(tzinfo=dt.timezone.utc) if record and record.expires_at and record.expires_at.tzinfo is None else (record.expires_at if record else None)
-    if not record or record.used_at is not None or expires < now:
+    expires = record.expires_at
+    if expires is not None and expires.tzinfo is None:
+        expires = expires.replace(tzinfo=dt.timezone.utc)
+    if not record or record.used_at is not None or expires is None or expires <= now:
         raise HTTPException(status_code=400, detail="Invalid or expired OAuth state")
-    record.used_at = now
+    # Conditional UPDATE: two concurrent callbacks carrying the same state can
+    # never both consume it.
+    updated = (
+        db.query(models.OAuthState)
+        .filter(
+            models.OAuthState.id == record.id,
+            models.OAuthState.used_at.is_(None),
+            models.OAuthState.expires_at > now,
+        )
+        .update({models.OAuthState.used_at: now}, synchronize_session=False)
+    )
     db.commit()
+    if updated != 1:
+        raise HTTPException(status_code=400, detail="Invalid or expired OAuth state")
     return record
 
 
@@ -413,7 +432,7 @@ def get_installation_token(db: Session, org_id: str) -> str:
             json={},
         )
     if resp.status_code in {401, 404}:
-        raise HTTPException(status_code=401, detail="GitHub App installation is unavailable â€” reconnect required")
+        raise HTTPException(status_code=401, detail="GitHub App installation is unavailable - reconnect required")
     if resp.status_code >= 400:
         raise HTTPException(status_code=502, detail="GitHub integration request failed")
     payload = resp.json()
@@ -451,7 +470,7 @@ def github_list_repos(db: Session = Depends(get_db), user: models.User = Depends
     if resp.status_code == 401:
         integration.status = "expired"
         db.commit()
-        raise HTTPException(status_code=401, detail="GitHub authorization expired â€” reconnect required")
+        raise HTTPException(status_code=401, detail="GitHub authorization expired - reconnect required")
     if resp.status_code >= 400:
         raise HTTPException(status_code=502, detail="Could not list GitHub repositories")
     return [{"full_name": r["full_name"], "clone_url": r["clone_url"], "private": r["private"], "default_branch": r.get("default_branch", "main")} for r in resp.json()]
@@ -495,26 +514,3 @@ def github_disconnect(
         db.commit()
         audit.record(db, request, "github.disconnected", user_id=user.id, organization_id=user.organization_id)
     return {"disconnected": True}
-
-
-
-def test_app_install_allows_github_account_selection(
-    client_and_headers, monkeypatch
-):
-    client, headers = client_and_headers
-    _prepare_app_install_test(monkeypatch, account_login="selected-account")
-
-    response = client.get(
-        "/integrations/github/app/install",
-        headers=headers,
-    )
-    assert response.status_code == 200, response.text
-
-    state = response.json()["state"]
-    callback = client.get(
-        "/integrations/github/app/callback",
-        params={"installation_id": 987, "state": state},
-    )
-
-    assert callback.status_code == 200, callback.text
-    assert callback.json()["connected"] is True

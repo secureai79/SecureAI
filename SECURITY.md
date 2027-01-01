@@ -37,9 +37,21 @@ The child-process isolation is an application-level defense. For a public multi-
 - Accounts lock for `LOGIN_LOCKOUT_MINUTES` after `LOGIN_LOCKOUT_THRESHOLD` failures. Unknown-email logins take the same time as wrong-password logins. PBKDF2 uses 600,000 iterations and old hashes upgrade on login.
 - Production requires a valid `GITHUB_TOKEN_ENCRYPTION_KEY` whenever any GitHub setting is present; there is no ephemeral-key fallback in production. Keys support rotation (comma-separated, first encrypts).
 - Append-only audit trail (`audit_events`, owner-only `GET /auth/audit`) that survives organization deletion.
-- Scheduled retention sweep; `/ready` checks the database; API docs and schema are disabled in production; the API sends a deny-all CSP and `Cache-Control: no-store` on authenticated responses.
+- Scheduled retention sweep; `/ready` checks the database; API docs and schema are disabled in production; the API sends a deny-all CSP and `Cache-Control: no-store` on every non-probe response (including login/signup tokens and error responses).
 - The scan debug log (which records repository file paths) is off unless `SCAN_DEBUG_LOG=true`.
 - The container runs as an unprivileged user on a read-only root filesystem with all capabilities dropped.
+
+## Platform hardening pass
+- Missing or invalid bearer credentials consistently return `401` with `WWW-Authenticate: Bearer`; unexpected `500` responses still carry security headers and never expose internal error text.
+- Expensive read/apply routes (`GET /scans/{id}/report.pdf`, `POST /findings/{id}/apply-fix`) are rate-limited; POST `/findings/{id}/apply-fix` and the AI apply flow also enforce scan quota and the global scan concurrency slot before touching repository files.
+- Background scan workers share the same `MAX_GLOBAL_CONCURRENT_SCANS` cap as synchronous scans. A queued job waits outside any database transaction, skips scans cancelled while waiting, and fails cleanly after `MAX_QUEUE_WAIT_SECONDS`.
+- A periodic maintenance sweep closes stale `queued`/`processing` scans for every workspace, even when no new scan is requested.
+- Request validation now bounds e-mail, repository name/provider/URL and workspace-name inputs; finding status is restricted to `open`, `resolved` or `ignored`.
+- Sign-up creates workspace, owner and membership in one transaction; concurrent duplicate-email races return the same safe response instead of a `500` or orphan workspace.
+- GitHub OAuth state consumption uses an atomic single-use update, expired/used states are cleaned up, and stale status text is ASCII-safe.
+- GitHub archive extraction for the CLI base-ref comparison uses a Python 3.9-compatible extractor that rejects traversal and skips links/devices.
+- Sentry payload scrubbing removes sensitive keys from nested `extra`/`contexts` objects, not only request headers.
+- Rate-limit bucket memory has a hard cap; `scripts/admin.py` and `backend/aisafety/scan.py` no longer rely on Python 3.11/3.12-only APIs.
 
 ## Still open (see roadmap)
 Email verification, password reset and MFA; a real job queue and an isolated, network-restricted scan sandbox without database credentials; Alembic migrations; repo-ownership verification against the GitHub installation; frontend Content-Security-Policy and a move from sessionStorage tokens to httpOnly cookies.

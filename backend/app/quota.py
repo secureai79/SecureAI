@@ -7,6 +7,7 @@ the service responsive and make abuse expensive. Tune via environment variables.
 import datetime as dt
 import os
 import threading
+from typing import Optional
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
@@ -42,14 +43,13 @@ def _org_scans(db: Session, org_id: str):
     )
 
 
-def expire_stale_scans(db: Session, org_id: str) -> None:
-    """Mark scans stuck in 'processing' (crashed worker) as failed so they stop counting."""
+def _expire_stale(db: Session, query) -> int:
     timeout = _int("SCAN_WORKER_TIMEOUT_SECONDS", 780)
     now = dt.datetime.now(dt.timezone.utc)
     run_cutoff = now - dt.timedelta(seconds=timeout * 2 + 30)
     queue_cutoff = now - dt.timedelta(seconds=_int("MAX_QUEUE_WAIT_SECONDS", 1800))
-    changed = False
-    for scan in _org_scans(db, org_id).filter(models.Scan.status.in_(("processing", "queued"))).all():
+    changed = 0
+    for scan in query.filter(models.Scan.status.in_(("processing", "queued"))).all():
         started = scan.started_at
         if started is not None and started.tzinfo is None:
             started = started.replace(tzinfo=dt.timezone.utc)
@@ -57,10 +57,28 @@ def expire_stale_scans(db: Session, org_id: str) -> None:
         if started is not None and started < cutoff:
             scan.status = "failed"
             scan.error = "Scan did not finish and was closed automatically."
-            scan.finished_at = dt.datetime.now(dt.timezone.utc)
-            changed = True
+            scan.finished_at = now
+            changed += 1
     if changed:
         db.commit()
+    return changed
+
+
+def expire_stale_scans(db: Session, org_id: str) -> None:
+    """Mark scans stuck in 'processing' (crashed worker) as failed so they stop counting."""
+    _expire_stale(db, _org_scans(db, org_id))
+
+
+def expire_all_stale_scans(db: Optional[Session] = None) -> int:
+    """Periodic sweep across every workspace (used by the background maintenance loop)."""
+    from .database import SessionLocal
+    owns = db is None
+    session = db or SessionLocal()
+    try:
+        return _expire_stale(session, session.query(models.Scan))
+    finally:
+        if owns:
+            session.close()
 
 
 def check_scan_quota(db: Session, org_id: str) -> None:
@@ -82,11 +100,32 @@ def check_scan_quota(db: Session, org_id: str) -> None:
         )
 
 
+def acquire_global_slot(timeout: float = 0.0) -> bool:
+    """Reserve one global scan slot, waiting up to ``timeout`` seconds.
+
+    Background workers use this so queued scans share the same concurrency cap
+    as synchronous scan requests instead of running on top of them.
+    """
+    try:
+        if timeout and timeout > 0:
+            return _GLOBAL.acquire(timeout=float(timeout))
+        return _GLOBAL.acquire(blocking=False)
+    except (ValueError, KeyboardInterrupt):
+        return False
+
+
+def release_global_slot() -> None:
+    try:
+        _GLOBAL.release()
+    except ValueError:          # pragma: no cover - defensive: never over-release
+        pass
+
+
 class ScanSlot:
     """Context manager holding one global scan slot; 503 when the service is saturated."""
 
     def __enter__(self):
-        if not _GLOBAL.acquire(blocking=False):
+        if not acquire_global_slot():
             raise HTTPException(
                 status_code=503,
                 detail="The scanner is busy. Please retry in a moment.",
@@ -95,5 +134,5 @@ class ScanSlot:
         return self
 
     def __exit__(self, *exc):
-        _GLOBAL.release()
+        release_global_slot()
         return False

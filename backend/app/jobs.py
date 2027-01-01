@@ -55,13 +55,34 @@ def _fail(db: Session, scan: models.Scan, message: str) -> None:
 
 def run_scan_job(scan_id: str) -> None:
     """Execute one queued scan. Never raises and never leaves the scan 'processing'."""
+    from . import quota
     from .scanner import scan_service
 
-    db = SessionLocal()
+    wait = _int("MAX_QUEUE_WAIT_SECONDS", 1800)
+    acquired = False
+    db = None
     try:
+        # Short first session: skip work that was already cancelled before we
+        # wait, and do not hold a database connection idle while queued.
+        with SessionLocal() as preflight:
+            scan = preflight.get(models.Scan, scan_id)
+            if scan is None or scan.status != "queued":
+                return                      # deleted or cancelled before starting
+            if preflight.get(models.Repository, scan.repository_id) is None:
+                _fail(preflight, scan, "Repository no longer exists.")
+                return
+
+        # Queued work shares the same global concurrency cap as synchronous
+        # scans. Waiting happens outside any DB transaction so cancellations
+        # remain visible and connections are not pinned.
+        acquired = quota.acquire_global_slot(wait)
+        db = SessionLocal()
         scan = db.get(models.Scan, scan_id)
         if scan is None or scan.status != "queued":
             return                          # deleted or cancelled while waiting
+        if not acquired:
+            _fail(db, scan, "The scanner stayed busy too long. Please rescan.")
+            return
         repo = db.get(models.Repository, scan.repository_id)
         if repo is None:
             _fail(db, scan, "Repository no longer exists.")
@@ -76,14 +97,18 @@ def run_scan_job(scan_id: str) -> None:
     except Exception:
         log.exception("scan job %s crashed", scan_id)
         try:
-            db.rollback()
-            scan = db.get(models.Scan, scan_id)
-            if scan is not None and scan.status in ACTIVE_STATUSES:
-                _fail(db, scan, "Scan failed unexpectedly. Please try again.")
+            if db is not None:
+                db.rollback()
+                scan = db.get(models.Scan, scan_id)
+                if scan is not None and scan.status in ACTIVE_STATUSES:
+                    _fail(db, scan, "Scan failed unexpectedly. Please try again.")
         except Exception:                   # pragma: no cover - last resort
             log.exception("could not mark scan %s failed", scan_id)
     finally:
-        db.close()
+        if acquired:
+            quota.release_global_slot()
+        if db is not None:
+            db.close()
 
 
 class ScanQueue:

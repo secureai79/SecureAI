@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import os
 import secrets
+from typing import Optional
 
 import jwt
 from fastapi import Depends, HTTPException, status
@@ -29,7 +30,15 @@ _COMMON_PASSWORDS = {
     "password1234", "123456789012", "qwertyuiop12", "iloveyou1234", "administrator",
     "passwordpassword", "letmein123456", "welcome12345", "changeme1234",
 }
-bearer_scheme = HTTPBearer()
+bearer_scheme = HTTPBearer(auto_error=False)
+
+
+def _unauthorized(detail: str = "Invalid or expired token") -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail=detail,
+        headers={"WWW-Authenticate": "Bearer"},
+    )
 
 
 def hash_password(password: str) -> str:
@@ -112,19 +121,21 @@ def create_access_token(user_id: str, organization_id: str, token_version: int =
 
 
 def get_current_user(
-    creds: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+    creds: Optional[HTTPAuthorizationCredentials] = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> models.User:
+    if creds is None or not creds.credentials:
+        raise _unauthorized("Not authenticated")
     try:
         payload = jwt.decode(creds.credentials, SECRET_KEY, algorithms=[ALGORITHM], options={"require": ["sub", "exp", "iat"]})
         user_id = payload.get("sub")
         token_version = int(payload.get("ver", 0))
     except (jwt.PyJWTError, ValueError, TypeError):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
+        raise _unauthorized()
 
     user = db.query(models.User).filter(models.User.id == user_id).first()
     if user is None or user.token_version != token_version:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token")
+        raise _unauthorized()
     return user
 
 

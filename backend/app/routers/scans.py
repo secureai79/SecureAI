@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from .. import models, schemas, auth
+from .. import models, schemas, auth, quota
 from ..database import get_db
 from ..scanner import risk_engine, scan_service, fix_generator, report_generator, ai_assist
 
@@ -334,6 +334,9 @@ def apply_finding_fix(finding_id: str, db: Session = Depends(get_db), user: mode
                    f"/findings/{finding_id}/fix to get the diff and apply it manually.",
         )
 
+    # Applying a fix triggers a full rescan, so it must obey the same scan
+    # quotas and global concurrency limit as POST /repositories/{id}/scan.
+    quota.check_scan_quota(db, user.organization_id)
     root_dir = repository.repo_url[len("file://"):]
     fix = fix_generator.generate_fix(finding)
     if not fix.get("diff"):
@@ -342,44 +345,44 @@ def apply_finding_fix(finding_id: str, db: Session = Depends(get_db), user: mode
             detail="No automatic patch is available for this finding. Follow the recommendation manually.",
         )
 
-    try:
-        result = fix_generator.apply_fix_to_local_file(root_dir, fix)
-    except FileNotFoundError as e:
-        raise HTTPException(status_code=400, detail=str(e))
+    with quota.ScanSlot():
+        try:
+            result = fix_generator.apply_fix_to_local_file(root_dir, fix)
+        except FileNotFoundError as e:
+            raise HTTPException(status_code=400, detail=str(e))
 
-    score_before = risk_engine.calculate_score(
-        [{"severity": f.severity, "status": f.status, "scored": f.scored}
-         for f in db.query(models.Finding).filter(models.Finding.scan_id == scan.id).all()]
-    )["score"]
+        score_before = risk_engine.calculate_score(
+            [{"severity": f.severity, "status": f.status, "scored": f.scored}
+             for f in db.query(models.Finding).filter(models.Finding.scan_id == scan.id).all()]
+        )["score"]
 
+        # Rescan first. A returned scan may have status="failed" without raising.
+        try:
+            new_scan = scan_service.run_scan(db, repository)
+        except Exception:
+            # The source file may already have been modified. Do not claim
+            # verification succeeded; leave the finding unresolved.
+            raise HTTPException(
+                status_code=500,
+                detail=(
+                    "The fix was written to the local repository, but rescanning "
+                    "raised an error. Review the file and rescan manually."
+                ),
+            )
 
-    # Rescan first. A returned scan may have status="failed" without raising.
-    try:
-        new_scan = scan_service.run_scan(db, repository)
-    except Exception:
-        # The source file may already have been modified. Do not claim
-        # verification succeeded; leave the finding unresolved.
-        raise HTTPException(
-            status_code=500,
-            detail=(
-                "The fix was written to the local repository, but rescanning "
-                "raised an error. Review the file and rescan manually."
-            ),
-        )
+        if new_scan.status != "completed":
+            # The file may already have been modified. Keep the finding unresolved.
+            raise HTTPException(
+                status_code=500,
+                detail=(
+                    "The fix was written to the local repository, but verification "
+                    "failed. Review the file and retry the scan."
+                ),
+            )
 
-    if new_scan.status != "completed":
-        # The file may already have been modified. Keep the finding unresolved.
-        raise HTTPException(
-            status_code=500,
-            detail=(
-                "The fix was written to the local repository, but verification "
-                "failed. Review the file and retry the scan."
-            ),
-        )
-
-    # Only update the original finding after a successful rescan.
-    finding.status = "resolved"
-    db.commit()
+        # Only update the original finding after a successful rescan.
+        finding.status = "resolved"
+        db.commit()
 
     return {
         "applied": result,
@@ -471,57 +474,61 @@ def ai_fix_apply(finding_id: str, body: AIFixApplyRequest, db: Session = Depends
         [{"severity": f.severity, "status": f.status, "scored": f.scored} for f in old_findings]
     )["score"]
 
-    applied = _run_ai(ai_assist.apply_proposed_fix, root_dir, body.fix, finding.line_number)
+    # This endpoint rewrites a file and rescans (twice when it reverts), so
+    # enforce the scan quotas/concurrency guard before touching the file.
+    quota.check_scan_quota(db, user.organization_id)
+    with quota.ScanSlot():
+        applied = _run_ai(ai_assist.apply_proposed_fix, root_dir, body.fix, finding.line_number)
 
-    def _revert(reason: str):
-        ai_assist.restore_file(applied["target"], applied["original_text"])
-        try:  # keep the repository's latest scan consistent with the restored file
-            scan_service.run_scan(db, repository)
+        def _revert(reason: str):
+            ai_assist.restore_file(applied["target"], applied["original_text"])
+            try:  # keep the repository's latest scan consistent with the restored file
+                scan_service.run_scan(db, repository)
+            except Exception:
+                pass
+            return {"applied": False, "reverted": True, "reason": reason, "score_before": score_before}
+
+        try:
+            new_scan = scan_service.run_scan(db, repository)
         except Exception:
-            pass
-        return {"applied": False, "reverted": True, "reason": reason, "score_before": score_before}
+            return _revert("The rescan failed, so the change was reverted.")
+        if new_scan.status != "completed":
+            return _revert("The rescan did not complete, so the change was reverted.")
 
-    try:
-        new_scan = scan_service.run_scan(db, repository)
-    except Exception:
-        return _revert("The rescan failed, so the change was reverted.")
-    if new_scan.status != "completed":
-        return _revert("The rescan did not complete, so the change was reverted.")
+        new_findings = db.query(models.Finding).filter(models.Finding.scan_id == new_scan.id).all()
+        remaining = [f for f in new_findings if finding.fingerprint and f.fingerprint == finding.fingerprint]
+        rank = ai_assist.SEVERITY_RANK
+        old_rank = rank.get(str(finding.severity).upper(), 0)
+        if not remaining:
+            verdict = "removed"
+        elif min(rank.get(str(f.severity).upper(), 0) for f in remaining) < old_rank:
+            verdict = "downgraded"
+        else:
+            verdict = "unchanged"
 
-    new_findings = db.query(models.Finding).filter(models.Finding.scan_id == new_scan.id).all()
-    remaining = [f for f in new_findings if finding.fingerprint and f.fingerprint == finding.fingerprint]
-    rank = ai_assist.SEVERITY_RANK
-    old_rank = rank.get(str(finding.severity).upper(), 0)
-    if not remaining:
-        verdict = "removed"
-    elif min(rank.get(str(f.severity).upper(), 0) for f in remaining) < old_rank:
-        verdict = "downgraded"
-    else:
-        verdict = "unchanged"
+        introduced = [
+            f for f in new_findings
+            if f.scored and f.fingerprint not in old_fingerprints and rank.get(str(f.severity).upper(), 0) >= 3
+        ]
+        if verdict == "unchanged":
+            return _revert("The rescan still reports this finding at the same severity, so the change was reverted.")
+        if introduced:
+            return _revert("The change introduced a new high-severity finding, so it was reverted.")
+        if new_scan.score is not None and score_before is not None and new_scan.score < score_before:
+            return _revert("The Safety Score went down after the change, so it was reverted.")
 
-    introduced = [
-        f for f in new_findings
-        if f.scored and f.fingerprint not in old_fingerprints and rank.get(str(f.severity).upper(), 0) >= 3
-    ]
-    if verdict == "unchanged":
-        return _revert("The rescan still reports this finding at the same severity, so the change was reverted.")
-    if introduced:
-        return _revert("The change introduced a new high-severity finding, so it was reverted.")
-    if new_scan.score is not None and score_before is not None and new_scan.score < score_before:
-        return _revert("The Safety Score went down after the change, so it was reverted.")
-
-    finding.status = "resolved"
-    db.commit()
-    return {
-        "applied": True,
-        "reverted": False,
-        "verdict": verdict,
-        "file_path": applied["file_path"],
-        "score_before": score_before,
-        "score_after": new_scan.score,
-        "rescan_id": new_scan.id,
-        "rescan_status": new_scan.status,
-    }
+        finding.status = "resolved"
+        db.commit()
+        return {
+            "applied": True,
+            "reverted": False,
+            "verdict": verdict,
+            "file_path": applied["file_path"],
+            "score_before": score_before,
+            "score_after": new_scan.score,
+            "rescan_id": new_scan.id,
+            "rescan_status": new_scan.status,
+        }
 
 
 

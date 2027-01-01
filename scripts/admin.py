@@ -95,7 +95,7 @@ def cmd_reset_2fa(args):
 def cmd_verify_email(args):
     db, models, auth = _ctx()
     u = _find(db, models, auth, args.email)
-    u.email_verified_at = u.email_verified_at or dt.datetime.now(dt.UTC)
+    u.email_verified_at = u.email_verified_at or dt.datetime.now(dt.timezone.utc)
     db.commit()
     _audit(db, models, "verify_email", u)
     print(f"{u.email} marked as verified")

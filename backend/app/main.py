@@ -25,6 +25,7 @@ from .observability import init_observability  # noqa: E402
 
 init_observability()   # no-op unless SENTRY_DSN is set; must run before the FastAPI app is created
 RETENTION_SWEEP_SECONDS = int(os.environ.get("RETENTION_SWEEP_SECONDS", str(6 * 3600)))
+STALE_SCAN_SWEEP_SECONDS = max(10, int(os.environ.get("STALE_SCAN_SWEEP_SECONDS", "60")))
 
 
 async def _retention_loop():
@@ -41,6 +42,19 @@ async def _retention_loop():
             log.exception("retention sweep failed")
 
 
+async def _scan_maintenance_loop():
+    """Close scans whose worker died so they stop counting against workspace quotas."""
+    while True:
+        await asyncio.sleep(STALE_SCAN_SWEEP_SECONDS)
+        try:
+            from . import quota
+            closed = await asyncio.to_thread(quota.expire_all_stale_scans)
+            if closed:
+                log.warning("closed %s stale scan(s)", closed)
+        except Exception:  # pragma: no cover - keep the loop alive
+            log.exception("stale scan sweep failed")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     validate_startup_config()
@@ -51,11 +65,13 @@ async def lifespan(app: FastAPI):
     if recovered:
         log.warning("closed %s scan(s) interrupted by the previous shutdown", recovered)
     jobs.queue.start()
-    task = asyncio.create_task(_retention_loop())
+    retention_task = asyncio.create_task(_retention_loop())
+    maintenance_task = asyncio.create_task(_scan_maintenance_loop())
     try:
         yield
     finally:
-        task.cancel()
+        maintenance_task.cancel()
+        retention_task.cancel()
         jobs.queue.shutdown()
 
 
@@ -139,22 +155,30 @@ async def request_rate_limit(request: Request, call_next):
     return await call_next(request)
 
 
-@app.middleware("http")
-async def security_headers(request: Request, call_next):
-    response: Response = await call_next(request)
+def _apply_security_headers(request: Request, response: Response) -> Response:
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
     response.headers.setdefault("Cross-Origin-Resource-Policy", "same-site")
+    response.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
     if _prod:
         # This process only serves JSON/PDF; it never needs to run active content.
         response.headers.setdefault("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'")
-    if request.headers.get("authorization"):
+    # Tokens, scan data and reports are private. Only the two public probe endpoints
+    # may be cached by intermediaries; everything else (including login responses
+    # that carry a new access token but no Authorization header) is no-store.
+    if request.url.path not in {"/health", "/ready"}:
         response.headers["Cache-Control"] = "no-store"
-    if os.environ.get("ENVIRONMENT", "development").lower() == "production":
+    if _prod:
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
     return response
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response: Response = await call_next(request)
+    return _apply_security_headers(request, response)
 
 
 @app.middleware("http")
@@ -164,8 +188,9 @@ async def catch_unhandled_errors(request: Request, call_next):
         return await call_next(request)
     except Exception:
         log.exception("Unhandled error on %s %s", request.method, request.url.path)
-        from fastapi.responses import JSONResponse
-        return JSONResponse({"detail": "Internal server error"}, status_code=500)
+        return _apply_security_headers(
+            request, JSONResponse({"detail": "Internal server error"}, status_code=500)
+        )
 
 
 # CORS must be the OUTERMOST layer (added last): otherwise errors produced by the layers above it
