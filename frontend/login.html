@@ -1,15 +1,211 @@
 <!doctype html>
-<html lang="en"><head>
-<script src="config.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Log in — SecureAI</title>
-<style>
-:root{--ink:#101f24;--muted:#567076;--purple:#0f8a7e;--line:#d3e6e4;--cream:#eef7f5;--navy:#08222a;--panel:#0f3038;--white:#fff;--red:#c0343f}*{box-sizing:border-box}body{margin:0;background:var(--cream);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);min-height:100vh}.top{height:76px;max-width:1240px;margin:auto;padding:0 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:flex;gap:12px;align-items:center;font-weight:850;letter-spacing:-.04em}.mark{background:var(--navy);color:#fff;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:20px}.brand small{display:block;font-size:9px;letter-spacing:.17em;color:#678388;margin-top:3px}.top a{color:var(--purple);font-weight:700;text-decoration:none;font-size:14px}.layout{max-width:1120px;margin:0 auto;padding:70px 28px;display:grid;grid-template-columns:1.1fr .9fr;gap:80px;align-items:center;min-height:calc(100vh - 76px)}.eyebrow{color:var(--purple);font-size:11px;font-weight:850;letter-spacing:.18em;text-transform:uppercase}.pitch h1{font-size:clamp(42px,5vw,68px);line-height:1.02;letter-spacing:-.065em;margin:20px 0}.pitch h1 span{color:var(--purple)}.pitch p{color:var(--muted);font-size:17px;line-height:1.8;max-width:490px}.points{margin-top:28px;color:#47656b;font-size:13px}.panel{background:var(--navy);color:#eefafb;padding:34px;border:1px solid #1b454f;border-radius:24px;box-shadow:0 25px 70px #0b3a3f1c}.pill{display:inline-block;border:1px solid #1f6f6d;color:#7de8df;background:#103a3d;padding:8px 13px;border-radius:99px;font-size:11px;font-weight:850;letter-spacing:.1em;text-transform:uppercase}.panel h2{font-size:27px;letter-spacing:-.04em;margin:24px 0 8px}.sub{color:#a9c4c9;font-size:13px;line-height:1.6;margin:0 0 24px}label{display:block;font-size:12px;font-weight:750;color:#b9d2d6;margin:16px 0 8px}input{width:100%;padding:15px 16px;border:1px solid #204a55;border-radius:13px;background:#071e26;color:#fff;font:inherit;font-size:14px;outline:none}input:focus{border-color:#2dd4bf;box-shadow:0 0 0 3px #2dd4bf40}button{width:100%;margin-top:22px;padding:15px;border:0;border-radius:13px;background:linear-gradient(110deg,#0fa39a,#0e7490);color:white;font-weight:800;font-size:14px;cursor:pointer}button:disabled{opacity:.65;cursor:wait}.error,.success{display:none;margin-top:16px;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.55;overflow-wrap:anywhere}.error{background:#3d2028;border:1px solid #6e2e3a;color:#ffbcc2}.success{background:#123b35;border:1px solid #236157;color:#b6f5e3}.switch{text-align:center;color:#a9c4c9;font-size:13px;margin:20px 0 0}.switch a{color:#7de8df;text-decoration:none;font-weight:750}.hint{color:#86a4ab;font-size:11px;line-height:1.5;margin-top:18px}@media(max-width:800px){.layout{grid-template-columns:1fr;gap:32px;padding:44px 20px}.pitch h1{font-size:46px}.top{padding:0 20px}.panel{padding:25px}}
-</style><link rel="stylesheet" href="theme.css">
-</head><body class="auth-page">
+<html lang="en">
+<head>
+  <script src="config.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Log in — SecureAI</title>
+  <meta name="description" content="Sign in to your SecureAI workspace to review repositories, scans, and findings.">
+  <link rel="stylesheet" href="theme.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('secureai-theme') || 'light';
+        var dark = t === 'dark' || (t === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.saTheme = dark ? 'dark' : 'light';
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      } catch (e) { document.documentElement.dataset.saTheme = 'light'; }
+    })();
+  </script>
+</head>
+<body class="auth-page">
 <a class="sa-skip-link" href="#main-content">Skip to main content</a>
-<header class="top"><div class="brand"><div class="mark">S</div><div>secureai.<small>AI SECURITY POSTURE</small></div></div><a href="index.html">← Back to SecureAI home</a></header>
-<main class="layout" id="main-content" tabindex="-1"><section class="pitch"><div class="eyebrow">SECURE WORKSPACE ACCESS</div><h1>Make risk<br><span>easier to see.</span></h1><p>Sign in to review your connected repositories, inspect security findings, and make informed decisions about your AI-enabled code.</p><div class="points">✓ &nbsp; Human-led decisions &nbsp; · &nbsp; Evidence-focused review</div></section>
-<section class="panel"><div class="pill">Workspace access</div><h2>Welcome back</h2><p class="sub">Sign in to continue to your SecureAI workspace.</p><form id="loginForm"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="username" placeholder="you@company.com" required aria-describedby="emailHint"><p class="sa-field-hint" id="emailHint">Use the email address for your SecureAI account.</p><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required><div style="text-align:right;margin-top:10px"><a href="forgot-password.html" style="color:#7de8df;font-size:12px;font-weight:700;text-decoration:none">Forgot password?</a></div><button id="submitBtn" type="submit">Log in to SecureAI</button></form><div id="error" class="error" role="alert"></div><div id="success" class="success" role="status"></div><p class="switch">New to SecureAI? <a href="signup.html">Create a workspace</a></p><p class="hint">Your credentials are sent to the configured SecureAI API. Never share your password or access token.</p><p style="text-align:center;font-size:12px;opacity:.85;margin:10px 0 0">See our <a href="terms.html" style="color:inherit;text-decoration:underline">Terms</a> &middot; <a href="privacy.html" style="color:inherit;text-decoration:underline">Privacy</a></p></section></main>
+<div class="auth-shell">
+  <aside class="auth-aside" aria-label="About SecureAI">
+    <a class="auth-brand" href="index.html" aria-label="SecureAI home">
+      <span class="auth-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.6 4.6 5.6v5.5c0 4.7 3 7.9 7.4 9.8 4.4-1.9 7.4-5.1 7.4-9.8V5.6L12 2.6Z"/><path d="m9 12 2.2 2.2L15.2 9.6"/></svg></span>
+      <span><b>SecureAI</b><small>AI security posture</small></span>
+    </a>
+    <div class="auth-aside-body">
+      <span class="auth-eyebrow">Secure workspace access</span>
+      <h1>Make risk<br><em>easier to see.</em></h1>
+      <p>Sign in to review your connected repositories, inspect security findings, and make informed decisions about your AI-enabled code.</p>
+      <ul class="auth-points">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Findings grounded in your repository, with file and line evidence.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Reviewable fixes — nothing is applied without your approval.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg><span>Clear scores by domain, with the limits stated plainly.</span></li>
+      </ul>
+    </div>
+    <div class="auth-aside-foot">
+      <div class="auth-mini">
+        <div>
+          <strong>Evidence before urgency.</strong>
+          <small>Human-led decisions · Repository-grounded review</small>
+        </div>
+      </div>
+      <p>SecureAI never asks for your GitHub password or one-time codes.</p>
+    </div>
+  </aside>
+
+  <main class="auth-main" id="main-content" tabindex="-1">
+    <div class="auth-top">
+      <a class="auth-mobile-brand" href="index.html" aria-label="SecureAI home">
+        <span class="auth-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.6 4.6 5.6v5.5c0 4.7 3 7.9 7.4 9.8 4.4-1.9 7.4-5.1 7.4-9.8V5.6L12 2.6Z"/><path d="m9 12 2.2 2.2L15.2 9.6"/></svg></span>
+        <span>secureai.</span>
+      </a>
+      <a class="auth-back" href="index.html">← Back to home</a>
+    </div>
+
+    <section class="auth-card" aria-label="Log in">
+      <span class="auth-kicker">Workspace access</span>
+      <h2>Welcome back.</h2>
+      <p class="auth-sub">Sign in to continue to your SecureAI workspace.</p>
+
+      <form id="loginForm">
+        <label for="email">Work email</label>
+        <input id="email" name="email" type="email" autocomplete="username" placeholder="you@company.com" required aria-describedby="emailHint">
+        <p class="sa-field-hint" id="emailHint">Use the email address for your SecureAI account.</p>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+        <div class="auth-row"><a class="auth-link" href="forgot-password.html">Forgot password?</a></div>
+
+        <button id="submitBtn" type="submit">Log in to SecureAI</button>
+      </form>
+
+      <div id="error" class="error" role="alert"></div>
+      <div id="success" class="success" role="status"></div>
+
+      <p class="auth-switch">New to SecureAI? <a href="signup.html">Create a workspace</a></p>
+      <p class="hint">Your credentials are sent to the configured SecureAI API. Never share your password or access token.</p>
+      <p class="auth-legal">See our <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></p>
+    </section>
+  </main>
+</div>
+
 <script>
-(()=>{const form=document.getElementById('loginForm'),btn=document.getElementById('submitBtn'),err=document.getElementById('error'),ok=document.getElementById('success');const params=new URLSearchParams(location.search);const isLocalHost=(location.hostname==='127.0.0.1'||location.hostname==='localhost'||location.protocol==='file:');const apiOverride=isLocalHost?params.get('api'):null;const API_BASE=(apiOverride||((location.hostname==='127.0.0.1'||location.hostname==='localhost'||location.protocol==='file:')?'http://127.0.0.1:8001':(window.SECUREAI_API_BASE||''))).replace(/\/$/,'');function show(el,msg){el.textContent=msg;el.style.display='block'}if(params.get('reset')==='1')show(ok,'Password updated. Log in with your new password.');if(params.get('expired')==='1')show(err,'Your session ended (expired or signed out). Please log in again.');function complete(data){if(!data.access_token)throw new Error('The API responded but did not return an access token. Check the backend login response schema.');sessionStorage.setItem('secureai_access_token',data.access_token);if(data.organization_id)sessionStorage.setItem('secureai_organization_id',data.organization_id);if(data.user_id)sessionStorage.setItem('secureai_user_id',data.user_id);try{var ow=(data.organization_id||'')+'|'+(data.user_id||'');if(localStorage.getItem('secureai_history_owner')!==ow){['secureai_scan_history','secureai-me','secureai-workspace','secureai-profile'].forEach(function(k){localStorage.removeItem(k)});localStorage.setItem('secureai_history_owner',ow)}}catch(e){}show(ok,'Login successful. Opening your workspace…');var pend=null;try{pend=sessionStorage.getItem('secureai_pending_invite')}catch(e){}location.href=pend?'accept-invite.html':'dashboard.html';}function askCode(mt){form.style.display='none';err.style.display='none';ok.style.display='none';var box=document.createElement('form');box.id='mfaForm';box.setAttribute('autocomplete','off');box.innerHTML='<label for="mfaCode">Authentication code</label><input id="mfaCode" name="otp" type="text" inputmode="text" autocomplete="one-time-code" placeholder="6-digit code or recovery code" maxlength="24" required><button id="mfaBtn" type="submit">Verify and log in</button><div style="text-align:center;margin-top:12px"><a href="login.html" style="color:#7de8df;font-size:12px;font-weight:700;text-decoration:none">Use a different account</a></div>';form.parentNode.insertBefore(box,form.nextSibling);var h=document.createElement('p');h.className='hint';h.textContent='Two-factor authentication is on for this account. Open your authenticator app and enter the 6-digit code.';box.insertBefore(h,box.firstChild);var code=document.getElementById('mfaCode');code.focus();box.addEventListener('submit',async function(e){e.preventDefault();err.style.display='none';var b=document.getElementById('mfaBtn');b.disabled=true;b.textContent='Verifying…';try{var res=await fetch(API_BASE+'/auth/login/2fa',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({mfa_token:mt,code:code.value.trim()})});var d={};try{d=await res.json()}catch{}if(res.status===429)throw new Error('Too many attempts. Wait a few minutes before trying again.');if(res.status===401){if(typeof d.detail==='string'&&/expired/i.test(d.detail)){show(err,'This sign-in expired. Starting over…');setTimeout(function(){location.href='login.html'},1500);return}throw new Error('That code is not valid. Check your app and try again.')}if(!res.ok)throw new Error(typeof d.detail==='string'?d.detail:'Verification failed (HTTP '+res.status+').');complete(d)}catch(e){if(e instanceof TypeError)show(err,'Could not reach the API at '+API_BASE+'.');else show(err,e.message||'Unable to verify the code.')}finally{b.disabled=false;b.textContent='Verify and log in'}})}form.addEventListener('submit',async e=>{e.preventDefault();err.style.display='none';ok.style.display='none';btn.disabled=true;btn.textContent='Signing in…';try{const res=await fetch(API_BASE+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value})});let data={};try{data=await res.json()}catch{}if(!res.ok){const detail=typeof data.detail==='string'?data.detail:(data.message||'');if(res.status===401)throw new Error('Email or password is incorrect. Check your credentials and try again.');if(res.status===429)throw new Error('Too many login attempts. Wait a few minutes before trying again.');throw new Error(detail||('Login failed (HTTP '+res.status+').'));}if(data.mfa_required&&data.mfa_token){askCode(data.mfa_token);return}complete(data);}catch(e){if(e instanceof TypeError)show(err,'Could not reach the API at '+API_BASE+'. Confirm the backend is running on port 8001 and check CORS settings.');else show(err,e.message||'Unable to sign in.');}finally{btn.disabled=false;btn.textContent='Log in to SecureAI';}});})();
-</script><script src="motion.js" defer></script>
-</body></html>
+(function () {
+  var form = document.getElementById('loginForm');
+  var btn = document.getElementById('submitBtn');
+  var err = document.getElementById('error');
+  var ok = document.getElementById('success');
+  var params = new URLSearchParams(location.search);
+  var isLocalHost = (location.hostname === '127.0.0.1' || location.hostname === 'localhost' || location.protocol === 'file:');
+  var apiOverride = isLocalHost ? params.get('api') : null;
+  var API_BASE = (apiOverride || (isLocalHost ? 'http://127.0.0.1:8001' : (window.SECUREAI_API_BASE || ''))).replace(/\/$/, '');
+
+  function show(el, msg) { el.textContent = msg; el.style.display = 'block'; }
+
+  if (params.get('reset') === '1') show(ok, 'Password updated. Log in with your new password.');
+  if (params.get('expired') === '1') show(err, 'Your session ended (expired or signed out). Please log in again.');
+
+  function complete(data) {
+    if (!data.access_token) throw new Error('The API responded but did not return an access token. Check the backend login response schema.');
+    sessionStorage.setItem('secureai_access_token', data.access_token);
+    if (data.organization_id) sessionStorage.setItem('secureai_organization_id', data.organization_id);
+    if (data.user_id) sessionStorage.setItem('secureai_user_id', data.user_id);
+    try {
+      var ow = (data.organization_id || '') + '|' + (data.user_id || '');
+      if (localStorage.getItem('secureai_history_owner') !== ow) {
+        ['secureai_scan_history', 'secureai-me', 'secureai-workspace', 'secureai-profile'].forEach(function (k) { localStorage.removeItem(k); });
+        localStorage.setItem('secureai_history_owner', ow);
+      }
+    } catch (e) {}
+    show(ok, 'Login successful. Opening your workspace…');
+    var pend = null;
+    try { pend = sessionStorage.getItem('secureai_pending_invite'); } catch (e) {}
+    location.href = pend ? 'accept-invite.html' : 'dashboard.html';
+  }
+
+  function askCode(mt) {
+    form.style.display = 'none';
+    err.style.display = 'none';
+    ok.style.display = 'none';
+    var box = document.createElement('form');
+    box.id = 'mfaForm';
+    box.setAttribute('autocomplete', 'off');
+    var h = document.createElement('p');
+    h.className = 'hint';
+    h.textContent = 'Two-factor authentication is on for this account. Open your authenticator app and enter the 6-digit code.';
+    var label = document.createElement('label');
+    label.setAttribute('for', 'mfaCode');
+    label.textContent = 'Authentication code';
+    var input = document.createElement('input');
+    input.id = 'mfaCode'; input.name = 'otp'; input.type = 'text'; input.inputMode = 'text';
+    input.autocomplete = 'one-time-code'; input.placeholder = '6-digit code or recovery code';
+    input.maxLength = 24; input.required = true;
+    var submit = document.createElement('button');
+    submit.id = 'mfaBtn'; submit.type = 'submit'; submit.textContent = 'Verify and log in';
+    var alt = document.createElement('p');
+    alt.className = 'auth-switch';
+    alt.innerHTML = '<a href="login.html">Use a different account</a>';
+    box.appendChild(h); box.appendChild(label); box.appendChild(input); box.appendChild(submit); box.appendChild(alt);
+    form.parentNode.insertBefore(box, form.nextSibling);
+
+    var code = document.getElementById('mfaCode');
+    code.focus();
+    box.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      err.style.display = 'none';
+      var b = document.getElementById('mfaBtn');
+      b.disabled = true; b.textContent = 'Verifying…';
+      try {
+        var res = await fetch(API_BASE + '/auth/login/2fa', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ mfa_token: mt, code: code.value.trim() })
+        });
+        var d = {}; try { d = await res.json(); } catch (x) {}
+        if (res.status === 429) throw new Error('Too many attempts. Wait a few minutes before trying again.');
+        if (res.status === 401) {
+          if (typeof d.detail === 'string' && /expired/i.test(d.detail)) {
+            show(err, 'This sign-in expired. Starting over…');
+            setTimeout(function () { location.href = 'login.html'; }, 1500);
+            return;
+          }
+          throw new Error('That code is not valid. Check your app and try again.');
+        }
+        if (!res.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Verification failed (HTTP ' + res.status + ').');
+        complete(d);
+      } catch (e) {
+        if (e instanceof TypeError) show(err, 'Could not reach the API at ' + API_BASE + '.');
+        else show(err, e.message || 'Unable to verify the code.');
+      } finally {
+        b.disabled = false; b.textContent = 'Verify and log in';
+      }
+    });
+  }
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    err.style.display = 'none'; ok.style.display = 'none';
+    btn.disabled = true; btn.textContent = 'Signing in…';
+    try {
+      var res = await fetch(API_BASE + '/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('email').value.trim(),
+          password: document.getElementById('password').value
+        })
+      });
+      var data = {}; try { data = await res.json(); } catch (x) {}
+      if (!res.ok) {
+        var detail = typeof data.detail === 'string' ? data.detail : (data.message || '');
+        if (res.status === 401) throw new Error('Email or password is incorrect. Check your credentials and try again.');
+        if (res.status === 429) throw new Error('Too many login attempts. Wait a few minutes before trying again.');
+        throw new Error(detail || ('Login failed (HTTP ' + res.status + ').'));
+      }
+      if (data.mfa_required && data.mfa_token) { askCode(data.mfa_token); return; }
+      complete(data);
+    } catch (e) {
+      if (e instanceof TypeError) show(err, 'Could not reach the API at ' + API_BASE + '. Confirm the backend is running on port 8001 and check CORS settings.');
+      else show(err, e.message || 'Unable to sign in.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Log in to SecureAI';
+    }
+  });
+})();
+</script>
+</body>
+</html>
